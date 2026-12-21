@@ -113,7 +113,7 @@
 .info-item p{overflow-wrap:anywhere}
 @media(max-width:600px){.info-item.inquiry-note,.info-item.academic-original{padding:9px}.academic-disclaimer{font-size:10px}}
 
-/* 大分類の意図を検索画面にも表示。すべての端末で折り返す */
+/* 螟ｧ蛻�｡槭�諢丞峙繧呈､懃ｴ｢逕ｻ髱｢縺ｫ繧り｡ｨ遉ｺ縲ゅ☆縺ｹ縺ｦ縺ｮ遶ｯ譛ｫ縺ｧ謚倥ｊ霑斐☆ */
 .taxonomy-helper{margin:0 0 9px;color:#53667f;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:900px){.taxonomy-helper{font-size:11px;margin-top:5px}}
 
@@ -272,3 +272,22 @@
  #explorePage .listing{padding:7px}
  #explorePage .job-scroll{padding:3px 0}
 }
+
+/* Restore the 22 original portal category colors without changing neutral tag/filter colors. */
+.job-card, .job-row, .related-card, .detail-hero {
+  border-left:4px solid var(--category-color,#64748B);
+}
+.job-card.selected,.job-card:hover,.related-card:hover {
+  border-left-color:var(--category-color,#64748B);
+}
+.job-card .job-category,.job-row .job-category,.detail-category,.compare-meta {
+  color:var(--category-ink,#37404c);
+  background:var(--category-bg,#edf0f4);
+  border-radius:5px;
+  font-weight:700;
+  padding:3px 6px;
+  width:fit-content;
+  max-width:100%;
+}
+.detail-hero {padding-left:10px}
+.compare-job-heading {border-top:4px solid var(--category-color,#64748B);padding-top:6px}
