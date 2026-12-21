@@ -2521,6 +2521,163 @@
         .school-filter-grid {
             grid-template-columns: minmax(0, 1fr)
         }
+    }/* Landscape / desktop: filters sit beside the occupation list, not above it. */
+    .explore-workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+        min-width: 0
+    }
+
+    #explorePage .search-tools {
+        background: #eaf3ff;
+        border: 1px solid #c9dcf6;
+        border-radius: 14px;
+        padding: 12px;
+        margin: 0;
+        min-width: 0
+    }
+
+    .filter-panel-heading {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        align-items: center;
+        margin-bottom: 10px
+    }
+
+    .filter-panel-heading h2 {
+        font-size: 14px;
+        color: #25486f;
+        margin: 0;
+        font-weight: 800
+    }
+
+    .filter-panel-heading .text-btn {
+        font-size: 11px;
+        white-space: nowrap;
+        padding: 5px 7px
+    }
+
+    #explorePage .search-tools .field {
+        min-width: 0;
+        color: #29496c
+    }
+
+    #explorePage .search-tools .field input, #explorePage .search-tools .field select {
+        background: white;
+        border-color: #c6d8ee;
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box
+    }
+
+    #explorePage .search-tools .filter-sub {
+        min-width: 0;
+        justify-content: flex-start
+    }
+
+    #explorePage .search-tools .active-tags {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere
+    }
+
+    #explorePage .search-tools .active-tag {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere
+    }
+
+    #explorePage .explore-grid, #explorePage .listing, #explorePage .job-scroll, #explorePage #jobList {
+        min-width: 0
+    }
+
+    @media (min-width: 1100px),(orientation: landscape) and(min-width: 480px) {
+        #explorePage .explore-workspace {
+            grid-template-columns: clamp(168px, 24vw, 310px) minmax(0, 1fr);
+            gap: 12px
+        }
+
+        #explorePage .search-tools {
+            position: sticky;
+            top: 8px;
+            max-height: calc(100vh - 16px);
+            max-height: calc(100dvh - 16px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior-y: contain;
+            scrollbar-width: thin;
+            align-self: start
+        }
+
+        #explorePage .search-tools .filter-grid, #explorePage .search-tools .school-filter-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 8px;
+            margin-top: 9px
+        }
+
+        #explorePage .search-tools .school-filter-grid .field:last-child {
+            grid-column: auto
+        }
+
+        #explorePage .search-tools .filter-grid .field select, #explorePage .search-tools .school-filter-grid .field select {
+            min-height: 38px;
+            font-size: 13px
+        }
+
+        #explorePage .search-tools .keyword-search-note, #explorePage .search-tools .school-filter-note, #explorePage .search-tools .taxonomy-helper {
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-wrap: anywhere
+        }
+
+        #explorePage .search-tools .filter-sub {
+            display: block
+        }
+
+        #explorePage .search-tools .keyword-search .field input {
+            font-size: 16px;
+            padding: 9px;
+            min-height: 40px
+        }
+
+        #explorePage .search-tools .favorite-toggle {
+            font-size: 12px;
+            white-space: normal
+        }
+
+        #explorePage .search-tools .filter-panel-heading {
+            flex-wrap: wrap
+        }
+
+        #explorePage .search-tools .filter-panel-heading h2 {
+            font-size: 14px
+        }
+    }
+
+    @media (orientation: landscape) and(max-width: 900px) {
+        #explorePage .explore-workspace {
+            gap: 8px
+        }
+
+        #explorePage .search-tools {
+            padding: 9px
+        }
+
+        #explorePage .search-tools .filter-panel-heading {
+            margin-bottom: 6px
+        }
+
+        #explorePage .listing {
+            padding: 7px
+        }
+
+        #explorePage .job-scroll {
+            padding: 3px 0
+        }
     }
     </style>
 </head>
@@ -2617,88 +2774,93 @@
                     </div>
                     <button class="text-btn" type="button" data-back>← 最初の画面へ</button>
                 </div>
-                <div class="search-tools">
-                    <div class="keyword-search">
-                        <label class="field search-field" for="searchInput">
-                            キーワード検索
-                            <input id="searchInput" type="search" placeholder="職業名・仕事内容のキーワードを入力" autocomplete="off">
-                        </label>
-                        <p class="keyword-search-note">職業名・仕事内容から検索します。タグ・学問系統・学部系統は下のプルダウンから選んでください。学問25系統・学部19系統から選べます。職業詳細では元の具体的な名称も確認できます。</p>
-                    </div>
-                    <div class="filter-grid" aria-label="条件で絞り込む">
-                        <label class="field">
-                            カテゴリ
-                            <select id="categorySelect">
-                                <option value="">すべてのカテゴリ</option>
-                            </select>
-                        </label>
-                        <label class="field">
-                            検索タグ
-                            <select id="tagSelect">
-                                <option value="">タグを追加</option>
-                            </select>
-                        </label>
-                        <label class="field">
-                            関連学問（系統）
-                            <select id="fieldSelect">
-                                <option value="">すべての学問</option>
-                            </select>
-                        </label>
-                        <label class="field">
-                            関連学部・学科（系統）
-                            <select id="facultySelect">
-                                <option value="">すべての学部・学科</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div class="school-filter-grid" aria-label="高校での学びから絞り込む">
-                        <label class="field">
-                            高校の教科
-                            <select id="schoolGroupSelect">
-                                <option value="">すべての教科</option>
-                            </select>
-                        </label>
-                        <label class="field">
-                            高校の科目
-                            <select id="schoolCourseSelect">
-                                <option value="">すべての科目</option>
-                            </select>
-                        </label>
-                        <label class="field">
-                            文理区分
-                            <select id="trackSelect">
-                                <option value="">すべての文理区分</option>
-                            </select>
-                        </label>
-                    </div>
-                    <p class="school-filter-note">関連する学びの目安です。文理区分・科目は受験条件や就職の必須条件ではありません。「文理融合・両方」は双方の学びを活かせる職業や、特定の文理に限られない職業です。</p>
-                    <p class="taxonomy-helper">※ 学問・学部の系統は進路探究向けの暫定分類です。教員職など一部は専門分野によって進学先が変わります。</p>
-                    <div class="misc-filters">
-                        <label class="favorite-toggle">
-                            <input id="onlyFavorites" type="checkbox">
-                            ☆ 気になる職業のみ
-                        </label>
-                    </div>
-                    <div class="filter-sub">
-                        <div id="activeTags" class="active-tags">
-                            <span class="muted">タグは選択されていません。</span>
+                <div class="explore-workspace" id="exploreWorkspace">
+                    <aside class="search-tools" aria-labelledby="filterTitle">
+                        <div class="filter-panel-heading">
+                            <h2 id="filterTitle">検索・絞り込み</h2>
+                            <button class="text-btn" id="clearFilters" type="button">条件をクリア</button>
                         </div>
-                        <button class="text-btn" id="clearFilters" type="button">条件をクリア</button>
-                    </div>
-                </div>
-                <div class="explore-grid">
-                    <div class="listing">
-                        <div class="list-top">
-                            <span id="resultCount">600件の職業</span>
-                            <div class="view-toggle">
-                                <button id="cardMode" class="active" type="button" aria-pressed="true">▦ カード</button>
-                                <button id="listMode" type="button" aria-pressed="false">☰ リスト</button>
+                        <div class="keyword-search">
+                            <label class="field search-field" for="searchInput">
+                                キーワード検索
+                                <input id="searchInput" type="search" placeholder="職業名・仕事内容のキーワードを入力" autocomplete="off">
+                            </label>
+                            <p class="keyword-search-note">職業名・仕事内容から検索します。タグ・学問系統・学部系統は下のプルダウンから選んでください。学問25系統・学部19系統から選べます。職業詳細では元の具体的な名称も確認できます。</p>
+                        </div>
+                        <div class="filter-grid" aria-label="条件で絞り込む">
+                            <label class="field">
+                                カテゴリ
+                                <select id="categorySelect">
+                                    <option value="">すべてのカテゴリ</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                検索タグ
+                                <select id="tagSelect">
+                                    <option value="">タグを追加</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                関連学問（系統）
+                                <select id="fieldSelect">
+                                    <option value="">すべての学問</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                関連学部・学科（系統）
+                                <select id="facultySelect">
+                                    <option value="">すべての学部・学科</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="school-filter-grid" aria-label="高校での学びから絞り込む">
+                            <label class="field">
+                                高校の教科
+                                <select id="schoolGroupSelect">
+                                    <option value="">すべての教科</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                高校の科目
+                                <select id="schoolCourseSelect">
+                                    <option value="">すべての科目</option>
+                                </select>
+                            </label>
+                            <label class="field">
+                                文理区分
+                                <select id="trackSelect">
+                                    <option value="">すべての文理区分</option>
+                                </select>
+                            </label>
+                        </div>
+                        <p class="school-filter-note">関連する学びの目安です。文理区分・科目は受験条件や就職の必須条件ではありません。「文理融合・両方」は双方の学びを活かせる職業や、特定の文理に限られない職業です。</p>
+                        <p class="taxonomy-helper">※ 学問・学部の系統は進路探究向けの暫定分類です。教員職など一部は専門分野によって進学先が変わります。</p>
+                        <div class="misc-filters">
+                            <label class="favorite-toggle">
+                                <input id="onlyFavorites" type="checkbox">
+                                ☆ 気になる職業のみ
+                            </label>
+                        </div>
+                        <div class="filter-sub">
+                            <div id="activeTags" class="active-tags">
+                                <span class="muted">タグは選択されていません。</span>
                             </div>
                         </div>
-                        <div class="job-scroll" id="jobScroll">
-                            <div class="jobgrid" id="jobList"></div>
+                    </aside>
+                    <div class="explore-grid">
+                        <div class="listing">
+                            <div class="list-top">
+                                <span id="resultCount">600件の職業</span>
+                                <div class="view-toggle">
+                                    <button id="cardMode" class="active" type="button" aria-pressed="true">▦ カード</button>
+                                    <button id="listMode" type="button" aria-pressed="false">☰ リスト</button>
+                                </div>
+                            </div>
+                            <div class="job-scroll" id="jobScroll">
+                                <div class="jobgrid" id="jobList"></div>
+                            </div>
+                            <nav class="pager" id="pager" aria-label="職業一覧ページ移動"></nav>
                         </div>
-                        <nav class="pager" id="pager" aria-label="職業一覧ページ移動"></nav>
                     </div>
                 </div>
             </section>
@@ -22644,7 +22806,8 @@
             return;
         const width = $('jobList').clientWidth || $('jobScroll').clientWidth || window.innerWidth - 44;
         const gap = 10;
-        const min = window.innerWidth <= 600 ? 135 : 195;
+        const landscape = window.innerWidth > window.innerHeight;
+        const min = window.innerWidth <= 600 || (landscape && window.innerWidth <= 900) ? 135 : 195;
         const nextCols = Math.max(1, Math.min(9, Math.floor((width + gap) / (min + gap))));
         const cardWidth = (width - gap * (nextCols - 1)) / nextCols;
         const available = Math.max(0, window.innerHeight - ($('jobScroll').getBoundingClientRect().top + (window.scrollY || 0)) - 64);
