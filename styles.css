@@ -177,3 +177,48 @@
  .compare-table th,.compare-table td{min-width:190px;width:190px}
  .compare-table .compare-rowhead{width:95px;min-width:95px;max-width:95px}
 }
+
+/* Full-width occupation browser and modal profile */
+.shell:has(#explorePage:not(.hidden)){max-width:none;width:100%}
+#explorePage .explore-grid{display:block;min-height:0;height:auto;overflow:visible}
+#explorePage .listing{height:auto;min-height:0;overflow:visible}
+#explorePage .job-scroll{height:auto;max-height:none;min-height:0;overflow:visible;flex:none}
+#explorePage .jobgrid:not(.joblist-view){grid-template-columns:repeat(var(--job-cols,3),minmax(0,1fr));gap:10px}
+#explorePage .jobgrid:not(.joblist-view) .job-card{min-width:0}
+#explorePage .joblist-view{grid-template-columns:minmax(0,1fr)}
+#explorePage .pager{padding:12px 0 4px}
+.job-modal-panel{width:min(1000px,100%);max-height:min(94dvh,100%);display:flex;flex-direction:column;overflow:hidden;padding:0;min-width:0}
+.job-modal-header{flex:0 0 auto;margin:0;padding:13px 20px;border-bottom:1px solid var(--line);align-items:center}
+.job-modal-header h2{font-size:16px;color:var(--sub)}
+.job-modal-header>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.job-modal-scroll{overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px 20px 22px}
+.job-modal-panel .detail-card{border:0;border-radius:0;overflow:visible}
+.job-modal-panel .detail-hero{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1fr);gap:20px;align-items:center}
+.job-modal-panel .detail-cover{height:auto!important;aspect-ratio:16/10;max-height:280px;border-radius:12px;padding:6px}
+.job-modal-panel .detail-heading{min-width:0}
+.job-modal-panel .detail-title{font-size:clamp(20px,3vw,30px);overflow-wrap:anywhere}
+.job-modal-panel .detail-category{font-size:12px}
+.job-modal-panel .detail-content{padding:10px 0}
+.job-modal-panel .detail-tabs button{font-size:13px;min-height:44px}
+.job-modal-panel .detail-info{font-size:14px}
+.job-modal-panel .detail-action{padding:12px 0;display:flex;flex-wrap:wrap}
+.related-section{border-top:1px solid var(--line);padding-top:16px;margin-top:12px}
+.related-section h3{font-size:17px;margin:0 0 4px}
+.related-note{font-size:12px;color:var(--sub);margin:0 0 12px}
+.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.related-card{display:flex;flex-direction:column;align-items:start;text-align:left;min-width:0;border:1px solid var(--line);border-radius:10px;padding:0 0 9px;background:white;overflow:hidden;color:var(--ink);cursor:pointer}
+.related-card:hover{border-color:var(--blue);box-shadow:0 2px 8px #315efb18}
+.related-card img{width:100%;aspect-ratio:16/10;object-fit:contain;background:#f1f4f8}
+.related-name{font-weight:800;font-size:13px;padding:8px 8px 4px;overflow-wrap:anywhere}
+.related-reason{font-size:11px;color:var(--sub);padding:0 8px;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .job-modal-panel{max-height:calc(100dvh - 16px)}
+ .job-modal-header{padding:9px 12px}
+ .job-modal-scroll{padding:12px}
+ .job-modal-panel .detail-hero{grid-template-columns:minmax(0,1fr);gap:7px}
+ .job-modal-panel .detail-cover{max-height:230px;aspect-ratio:16/10}
+ .job-modal-panel .detail-title{font-size:22px}
+ .job-modal-panel .detail-action button{min-width:0;font-size:12px}
+ .related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .related-name{font-size:12px}
+}
