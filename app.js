@@ -57,7 +57,6 @@ function renderDetail(){
  const status=state.favorites.includes(j.id);
  const detailed=Boolean(j.workDescription);
  const work=
-   `<div class="info-item ${j.factCheckedDate?'verified-note':'draft-note'}"><strong>情報の確認状況</strong><p>${j.factCheckedDate?'公的資料を参照した個別解説':'元の職業紹介文を整理した編集案（個別の事実確認前）'}</p></div>`+
    line('どんな仕事？',j.intro)+
    (detailed && j.workDescription!==j.intro?line('仕事内容の詳しい説明',j.workDescription):'<div class="info-item source-note"><strong>仕事内容について</strong><p>この職業固有の紹介文を掲載しています。より詳しい作業内容は、参考資料や職業情報サイトで確認できます。</p></div>')+
    (j.dailyTasks?line('仕事内容に含まれる業務・活動',j.dailyTasks):'')+
@@ -70,7 +69,6 @@ function renderDetail(){
    line('関連する学部・学科の系統（検索用）',j.faculties)+
    `<div class="info-item academic-original"><strong>具体的な学問の例</strong><p>${esc(j.originalFields)}</p></div>`+
    `<div class="info-item academic-original"><strong>具体的な学部・学科の例</strong><p>${esc(j.originalFaculties)}</p></div>`+
-   (j.taxonomyStatus==='要確認'?'<div class="info-item source-note"><strong>分類を確認中</strong><p>担当科目・専門分野などによって関連学問や学部が変わります。進学先は個別に確認してください。</p></div>':'')+
    line('大学・専門学校などで学ぶ意味',j.studyConnection||j.studyValue)+
    `<p class="academic-disclaimer">学問25系統・学部19系統は、進路探究用に作成した暫定分類です。具体的な大学・学部名や進学可能性を限定するものではありません。</p>`;
  const route=
@@ -79,8 +77,7 @@ function renderDetail(){
    line('進学と専門性',j.studyConnection||j.studyValue)+
    `<div class="info-item inquiry-note"><strong>進路選択のチェックポイント</strong><p>資格は法令上の必須条件？ それとも取得すると有利になるもの？ 志望する進路ごとに募集要項・資格制度を確認しよう。</p></div>`+
    line('参照情報',j.source||'職業データ・校内編集資料')+
-   (j.factCheckedDate?line('資料確認日',j.factCheckedDate):'')+
-   (j.sourceUrl?`<div class="info-item"><a href="${esc(j.sourceUrl)}" target="_blank" rel="noopener noreferrer">参照元のデータ提供ページを開く ↗</a><p class="source-note">8職種は個別職業の参照先を設定済み。その他はデータ提供ページの場合があります。</p></div>`:'');
+   (j.sourceUrl?`<div class="info-item"><a href="${esc(j.sourceUrl)}" target="_blank" rel="noopener noreferrer">参照元のページを開く ↗</a></div>`:'');
  const tabs={work,study,route};
  $('detail').innerHTML=`<img class="detail-cover" src="${esc(j.image)}" alt="${esc(j.name)}の職業イメージ" onerror="this.style.visibility='hidden'"><div class="detail-content"><div class="detail-eyebrow">JOB PROFILE</div><span class="detail-category">${esc(j.category)}</span><h2 class="detail-title">${esc(j.name)}</h2><div class="detail-tags">${j.tags.map(t=>`<button type="button" class="detail-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div><div class="detail-tabs">${[['work','仕事内容'],['study','学問・学部'],['route','進路・資格']].map(([id,t])=>`<button type="button" data-detail-tab="${id}" class="${state.tab===id?'active':''}">${t}</button>`).join('')}</div><div class="detail-info">${tabs[state.tab]||work}</div></div><div class="detail-action"><button type="button" data-detail-fav="${j.id}" class="${status?'saved':''}">${status?'★ 気になる職業に登録済み':'☆ 気になる職業に追加'}</button><button class="compare-action" type="button" id="detailCompare">候補を比較する (${state.favorites.length})</button></div>`;
 }
@@ -119,7 +116,7 @@ function compareChips(values,common){
 }
 function compareParagraph(value){
  const text=String(value||'').trim();
- return text?`<p class="compare-paragraph">${esc(text)}</p>`:'<span class="compare-empty">情報を確認中</span>';
+ return text?`<p class="compare-paragraph">${esc(text)}</p>`:'<span class="compare-empty">掲載情報なし</span>';
 }
 function openCompare(){
  if(state.favorites.length<2){
@@ -162,8 +159,7 @@ function renderCompare(){
    ['資格・免許の位置づけ',j=>compareParagraph(j.qualificationDetail||j.qualification)]
   ]},
   {name:'その他の特徴',rows:[
-   ['仕事に関係するタグ',j=>compareChips(j.tags||[],commons.tags)],
-   ['情報の確認状況',j=>`<span class="compare-status ${j.factCheckedDate?'checked':'draft'}">${j.factCheckedDate?`個別資料確認：${esc(j.factCheckedDate)}`:'元データに基づく編集案・個別検証前'}</span>`]
+   ['仕事に関係するタグ',j=>compareChips(j.tags||[],commons.tags)]
   ]}
  ];
  $('compareContent').innerHTML=`<table class="compare-table"><thead><tr><th scope="col" class="compare-rowhead">比較項目</th>${jobs.map(j=>`<th scope="col"><div class="compare-job-heading"><img class="compare-headimg" src="${esc(j.image)}" alt="${esc(j.name)}の職業イメージ" loading="lazy" onerror="this.style.visibility='hidden'"><strong>${esc(j.name)}</strong><span class="compare-meta">${esc(j.category)}</span></div></th>`).join('')}</tr></thead><tbody>${sections.map(section=>`<tr class="compare-section-row"><th scope="rowgroup" colspan="${jobs.length+1}">${section.name}</th></tr>${section.rows.map(([label,render])=>`<tr><th class="compare-rowhead" scope="row">${label}</th>${jobs.map(j=>`<td>${render(j)}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody></table>`;
