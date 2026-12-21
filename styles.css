@@ -113,12 +113,12 @@
 .info-item p{overflow-wrap:anywhere}
 @media(max-width:600px){.info-item.inquiry-note,.info-item.academic-original{padding:9px}.academic-disclaimer{font-size:10px}}
 
-/* 大分類の意図を検索画面にも表示。すべての端末で折り返す */
+/* 螟ｧ蛻�｡槭�諢丞峙繧呈､懃ｴ｢逕ｻ髱｢縺ｫ繧り｡ｨ遉ｺ縲ゅ☆縺ｹ縺ｦ縺ｮ遶ｯ譛ｫ縺ｧ謚倥ｊ霑斐☆ */
 .taxonomy-helper{margin:0 0 9px;color:#53667f;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:900px){.taxonomy-helper{font-size:11px;margin-top:5px}}
 
 /* Source transparency for career-specific editorial notes */
-.draft-note{border-left:3px solid #cf9b35!important;background:#fffaf0!important}.verified-note{border-left:3px solid #3b9572!important;background:#f0faf6!important}
+
 
 /* No.16: Detailed comparison (shared classifications, anchored headers, three devices) */
 .compare-modal{display:flex;flex-direction:column;overflow:hidden;max-height:94dvh;min-width:0}
@@ -148,8 +148,7 @@
 .compare-job-heading strong{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
 .compare-meta{font-size:10px;color:#6f7c8a}
 .compare-headimg{height:112px!important;max-width:100%;object-fit:contain!important;background:#f4f6f9;border:1px solid #e1e8ee;border-radius:9px;padding:3px}
-.compare-status{display:inline-block;padding:6px 8px;border-radius:8px;font-size:11px;line-height:1.5}
-.compare-status.checked{background:#e6f6ed;color:#126546}.compare-status.draft{background:#fff5e4;color:#815c21}
+
 @media(max-width:1050px){
  .compare-table th,.compare-table td{width:235px;min-width:215px}
  .compare-insights-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
