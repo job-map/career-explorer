@@ -52,9 +52,9 @@ function renderCompare(){
    ['文理区分（目安）',j=>compareParagraph(j.track)],
    ['高校の関連科目',j=>compareChips(jobCourses(j),commons.courses)],
    ['関連する学問系統',j=>compareChips(compareTerms(j.fields),commons.fields)],
-   ['具体的な学問の例',j=>compareChips(compareTerms(j.originalFields),new Set())],
-   ['関連する学部・学科系統',j=>compareChips(compareTerms(j.faculties),commons.faculties)],
-   ['具体的な学部・学科の例',j=>compareChips(compareTerms(j.originalFaculties),new Set())],
+   ['具体的な学問の例',j=>compareChips(hasSpecificExample(j,'originalFields','fields')?compareTerms(j.originalFields):[],new Set())],
+   ['関連する学部・学科系統',j=>j.id==='460'?compareParagraph('専門分野によって異なります。'):compareChips(compareTerms(j.faculties),commons.faculties)],
+   ['具体的な学部・学科の例',j=>compareChips(hasSpecificExample(j,'originalFaculties','faculties')?compareTerms(j.originalFaculties):[],new Set())],
    ['大学などで学ぶ意味',j=>compareParagraph(j.studyConnection||j.studyValue)]
   ]},
   {name:'進路・資格を比べる',rows:[
@@ -65,5 +65,5 @@ function renderCompare(){
    ['仕事に関係するタグ',j=>compareChips(j.tags||[],commons.tags)]
   ]}
  ];
- $('compareContent').innerHTML=`<table class="compare-table"><thead><tr><th scope="col" class="compare-rowhead">比較項目</th>${jobs.map(j=>`<th scope="col"><div class="compare-job-heading" style="${categoryStyle(j.category)}"><img class="compare-headimg" src="${esc(j.image)}" alt="${esc(j.name)}の職業イメージ" loading="lazy" onerror="this.style.visibility='hidden'"><strong>${esc(j.name)}</strong><span class="compare-meta">${esc(j.category)}</span></div></th>`).join('')}</tr></thead><tbody>${sections.map(section=>`<tr class="compare-section-row"><th scope="rowgroup" colspan="${jobs.length+1}">${section.name}</th></tr>${section.rows.map(([label,render])=>`<tr><th class="compare-rowhead" scope="row">${label}</th>${jobs.map(j=>`<td>${render(j)}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody></table>`;
+ $('compareContent').innerHTML=`<table class="compare-table"><thead><tr><th scope="col" class="compare-rowhead">比較項目</th>${jobs.map(j=>`<th scope="col"><div class="compare-job-heading" style="${categoryStyle(j.category)}">${imageMarkup(j,'compare-headimg',true,true)}<strong>${esc(j.name)}</strong><span class="compare-meta">${esc(j.category)}</span></div></th>`).join('')}</tr></thead><tbody>${sections.map(section=>`<tr class="compare-section-row"><th scope="rowgroup" colspan="${jobs.length+1}">${section.name}</th></tr>${section.rows.map(([label,render])=>`<tr><th class="compare-rowhead" scope="row">${label}</th>${jobs.map(j=>`<td>${render(j)}</td>`).join('')}</tr>`).join('')}`).join('')}</tbody></table>`;
 }
