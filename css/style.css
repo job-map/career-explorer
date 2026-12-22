@@ -113,7 +113,7 @@
 .info-item p{overflow-wrap:anywhere}
 @media(max-width:600px){.info-item.inquiry-note,.info-item.academic-original{padding:9px}.academic-disclaimer{font-size:10px}}
 
-/* 螟ｧ蛻�｡槭�諢丞峙繧呈､懃ｴ｢逕ｻ髱｢縺ｫ繧り｡ｨ遉ｺ縲ゅ☆縺ｹ縺ｦ縺ｮ遶ｯ譛ｫ縺ｧ謚倥ｊ霑斐☆ */
+/* 大分類の意図を検索画面にも表示。すべての端末で折り返す */
 .taxonomy-helper{margin:0 0 9px;color:#53667f;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:900px){.taxonomy-helper{font-size:11px;margin-top:5px}}
 
@@ -298,3 +298,38 @@
 .career-image-placeholder{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:8px;border-radius:inherit;background:var(--neutral-tag-bg,#eff4ff);color:var(--sub,#69768e);font-size:clamp(11px,1.2vw,14px);font-weight:600;pointer-events:none;}
 .career-image-slot.image-missing img{visibility:hidden;}
 .career-image-slot.image-missing .career-image-placeholder{display:flex;}
+
+/* Occupation detail: inherit the selected category's original palette.
+   Keep unselected tabs, search tags and action-button semantics unchanged. */
+#jobModal #detail .detail-tabs button.active {
+  background:var(--category-bg,#edf0f4);
+  color:var(--category-ink,#37404c);
+  box-shadow:inset 0 0 0 1px var(--category-color,#64748b);
+}
+#jobModal #detail .detail-info .info-item > strong {
+  color:var(--category-ink,#37404c);
+  background:var(--category-bg,#edf0f4);
+  border-left:3px solid var(--category-color,#64748b);
+  border-radius:4px;
+  padding:4px 8px;
+  overflow-wrap:anywhere;
+}
+#jobModal #detail .detail-info .source-note,
+#jobModal #detail .detail-info .inquiry-note {
+  background:var(--category-bg,#edf0f4);
+  border-left-color:var(--category-color,#64748b);
+}
+#jobModal #detail .detail-info .academic-original,
+#jobModal #detail .detail-info .school-study {
+  background:var(--category-bg,#edf0f4);
+  border-color:var(--category-bg,#edf0f4);
+}
+#jobModal #detail .school-study .track-inline,
+#jobModal #detail .school-course-chip {
+  color:var(--category-ink,#37404c);
+  background:#fff;
+  border:1px solid var(--category-color,#64748b);
+}
+#jobModal #detail .school-course-chip:hover {
+  background:var(--category-bg,#edf0f4);
+}
