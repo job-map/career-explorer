@@ -122,40 +122,116 @@ function renderDetail(){
  $('detail').innerHTML=`<div class="detail-hero">${imageMarkup(j,'detail-cover',false,true)}<div class="detail-heading"><span class="detail-category">${esc(j.category)}</span><h2 class="detail-title">${esc(j.name)}</h2><div class="detail-tags">${j.tags.map(t=>`<button type="button" class="detail-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div></div></div><div class="detail-content"><div class="detail-tabs">${[['work','仕事内容'],['study','学問・学部'],['route','進路・資格']].map(([id,t])=>`<button type="button" data-detail-tab="${id}" class="${state.tab===id?'active':''}">${t}</button>`).join('')}</div><div class="detail-info">${tabs[state.tab]||work}</div></div><div class="detail-action"><button type="button" data-detail-fav="${j.id}" class="${status?'saved':''}">${status?'★ 気になる職業に登録済み':'☆ 気になる職業に追加'}</button><button class="compare-action" type="button" id="detailCompare">候補を比較する (${state.favorites.length})</button></div>`;
 }
 
-// Similarity uses only stored classifications, not an assessment of a student's aptitude.
-const termSet=(j,key)=>new Set(key==='tags'?j.tags:academicTerms(j[key]));
-const matchTerms=(a,b,key)=>[...termSet(a,key)].filter(t=>termSet(b,key).has(t));
-let tagFrequency=null;
-let workTokenMap=null;
+// Related jobs use two independent rankings over the existing master data.
+const RELATED_KEYS=['tags','fields','faculties','schoolSubjects'];
+let relatedIndex=null;
+const relatedCache=new Map();
+function relatedTerms(j,key){
+ return new Set(key==='tags'?(j.tags||[]):key==='schoolSubjects'?jobCourses(j):academicTerms(j[key]));
+}
+function relatedWorkParts(j){
+ return new Set([j.intro,j.overview,j.workDescription,j.dailyTasks].flatMap(v=>normal(v).split(/[。！？!?／\n]+/u)).filter(Boolean));
+}
+function relatedWorkTokens(j,commonParts,nameOnly=false){
+ // Binary character bigrams: repeated introduction text does not inflate a match.
+ // Ignore punctuation boundaries; this works without a Japanese tokenizer.
+ const tokens=new Set();
+ for(const value of nameOnly?[j.name]:[j.name,...[...relatedWorkParts(j)].filter(v=>!commonParts.has(v))]){
+  for(const part of normal(value).split(/[^\p{L}\p{N}]+/u)){
+   const chars=Array.from(part);
+   for(let i=0;i+1<chars.length;i++)tokens.add(chars[i]+chars[i+1]);
+  }
+ }
+ return tokens;
+}
 function prepareRelatedIndex(){
- if(workTokenMap)return;
- const frequencies=new Map();
- JOBS.forEach(j=>new Set(j.tags||[]).forEach(t=>frequencies.set(t,(frequencies.get(t)||0)+1)));
- tagFrequency=frequencies;
- workTokenMap=new Map(JOBS.map(j=>[j.id,workTokens(j)]));
+ if(relatedIndex)return relatedIndex;
+ const frequencies=Object.fromEntries([...RELATED_KEYS,'work'].map(key=>[key,new Map()]));
+ const partFrequency=new Map();
+ for(const j of JOBS)for(const part of relatedWorkParts(j))partFrequency.set(part,(partFrequency.get(part)||0)+1);
+ const commonParts=new Set([...partFrequency].filter(([part,n])=>n>=12).map(([part])=>part));
+ const records=JOBS.map(job=>{
+  const sets=Object.fromEntries(RELATED_KEYS.map(key=>[key,relatedTerms(job,key)]));
+  sets.work=relatedWorkTokens(job,commonParts);
+  for(const [key,terms] of Object.entries(sets))for(const term of terms){
+   const f=frequencies[key];f.set(term,(f.get(term)||0)+1);
+  }
+  return {job,sets,nameTokens:relatedWorkTokens(job,commonParts,true)};
+ });
+ // Frequent terms such as broadly applicable tags count less than specific ones.
+ const weights=Object.fromEntries(Object.entries(frequencies).map(([key,f])=>[key,new Map([...f].map(([term,n])=>[term,1+Math.log((JOBS.length+1)/(n+1))]))]));
+ for(const r of records){
+  r.totals=Object.fromEntries(RELATED_KEYS.map(key=>[key,[...r.sets[key]].reduce((v,t)=>v+weights[key].get(t),0)]));
+  r.workNorm=Math.sqrt([...r.sets.work].reduce((v,t)=>v+weights.work.get(t)**2,0));
+ }
+ relatedIndex={records,byId:new Map(records.map(r=>[r.job.id,r])),weights};
+ return relatedIndex;
 }
-function workTokens(j){
- const str=normal([j.name,j.intro,j.overview].join('')).replace(/[\s\u3000、。！？・（）「」『』【】.,!?;:/()\-]/g,'');
- const tokens=new Set();for(let i=0;i<str.length-1;i++)tokens.add(str.slice(i,i+2));return tokens;
+function relatedOverlap(a,b,key,weights){
+ const terms=[...a.sets[key]].filter(t=>b.sets[key].has(t));
+ const common=terms.reduce((v,t)=>v+weights[key].get(t),0);
+ const union=a.totals[key]+b.totals[key]-common;
+ return {terms,score:union>0?common/union:0};
 }
-function workSimilarity(a,b){
- const x=workTokenMap.get(a.id),y=workTokenMap.get(b.id);
- let n=0;for(const t of x)if(y.has(t))n++;
- return n/Math.sqrt(Math.max(1,x.size*y.size));
+function relatedWorkScore(a,b,w){
+ const [small,large]=a.sets.work.size<=b.sets.work.size?[a.sets.work,b.sets.work]:[b.sets.work,a.sets.work];
+ let sum=0;for(const term of small)if(large.has(term))sum+=w.get(term)**2;
+ return a.workNorm&&b.workNorm?Math.min(1,sum/(a.workNorm*b.workNorm)):0;
+}
+function relatedNameScore(a,b,w){
+ const coverage=(x,y)=>{let total=0,common=0;for(const t of x.nameTokens){const weight=w.get(t)**2;total+=weight;if(y.sets.work.has(t))common+=weight;}return total?common/total:0;};
+ return Math.max(coverage(a,b),coverage(b,a));
 }
 function relatedFor(j){
- prepareRelatedIndex();
- return JOBS.filter(k=>k.id!==j.id).map(k=>{
-  const tags=matchTerms(j,k,'tags'), fields=matchTerms(j,k,'fields'), faculties=matchTerms(j,k,'faculties'), concrete=matchTerms(j,k,'originalFields');
-  const sameCategory=j.category===k.category;
-  const score=tags.reduce((v,t)=>v+3+Math.log(JOBS.length/(tagFrequency.get(t)||1)),0)+fields.length*3+faculties.length*1.5+concrete.length*2+Number(sameCategory)*3+workSimilarity(j,k)*75;
-  const reasons=[...tags.slice(0,2),...fields.slice(0,1),...concrete.slice(0,1),...(sameCategory?['同じカテゴリ']:[]),...faculties.slice(0,1)].slice(0,3);
-  return {job:k,score,reasons:reasons.length?reasons:['仕事内容の共通語']};
- }).filter(x=>x.score>=3).sort((a,b)=>b.score-a.score||a.job.id.localeCompare(b.job.id)).slice(0,6);
+ if(relatedCache.has(j.id))return relatedCache.get(j.id);
+ const {records,byId,weights}=prepareRelatedIndex(),a=byId.get(j.id);
+ if(!a)return {similar:[],connected:[]};
+ const rows=records.filter(b=>b.job.id!==j.id).map(b=>{
+  const shared=Object.fromEntries(RELATED_KEYS.map(key=>[key,relatedOverlap(a,b,key,weights)]));
+  const work=relatedWorkScore(a,b,weights.work),sameCategory=j.category===b.job.category;
+  const {tags,fields,faculties,schoolSubjects}=shared;
+  // Work similarity prioritizes actual job text, then tags and category.
+  const similarScore=.57*work+.18*relatedNameScore(a,b,weights.work)+.12*tags.score+.08*Number(sameCategory)+.05*fields.score;
+  // Connections prioritize study/interest overlap independently of category.
+  const connectedScore=.35*fields.score+.25*tags.score+.20*faculties.score+.15*schoolSubjects.score+.05*work;
+  return {job:b.job,sameCategory,shared,work,similarScore,connectedScore};
+ });
+ const ranked=(key,source=rows)=>[...source].sort((a,b)=>b[key]-a[key]||a.job.id.localeCompare(b.job.id));
+ const similar=ranked('similarScore').slice(0,3);
+ const used=new Set(similar.map(r=>r.job.id));
+ const candidates=ranked('connectedScore',rows.filter(r=>!used.has(r.job.id)&&RELATED_KEYS.some(key=>r.shared[key].terms.length)));
+ // Different categories are preferred when the shared-learning evidence is substantive.
+ // Avoid selecting an implausible cross-category job merely to fill a slot.
+ const best=candidates[0]?.connectedScore||0;
+ const cross=candidates.filter(r=>!r.sameCategory&&r.connectedScore>=Math.max(.08,best*.60)&&(r.shared.fields.terms.length||r.shared.tags.terms.length));
+ const connected=[];
+ const take=(pool,max)=>{for(const r of pool){if(connected.length>=max)break;if(used.has(r.job.id))continue;connected.push(r);used.add(r.job.id)}};
+ take(cross,3);take(candidates,3);
+ function reason(r,mode){
+  const labels={tags:'タグ',fields:'学問',faculties:'学部',schoolSubjects:'高校科目'};
+  const keys=mode==='similar'?['tags','fields','faculties','schoolSubjects']:['fields','tags','faculties','schoolSubjects'];
+  const reasons=[];
+  if(mode==='similar'&&r.work>=.12)reasons.push('仕事内容の文章に共通点');
+  for(const key of keys){
+   const terms=[...r.shared[key].terms].sort((x,y)=>weights[key].get(y)-weights[key].get(x)||x.localeCompare(y,'ja'));
+   if(terms.length)reasons.push(labels[key]+'：'+terms.slice(0,key==='tags'?2:1).join('・'));
+   if(reasons.length>=3)break;
+  }
+  if(mode==='similar'&&r.sameCategory&&reasons.length<3)reasons.push('同じカテゴリ');
+  if(!reasons.length&&r.work>0)reasons.push('仕事内容の文章に共通点');
+  return {job:r.job,reasons,score:mode==='similar'?r.similarScore:r.connectedScore};
+ }
+ const result={similar:similar.map(r=>reason(r,'similar')),connected:connected.map(r=>reason(r,'connected'))};
+ // Bounded cache: navigating back is quick without keeping every computed ranking.
+ if(relatedCache.size>=64)relatedCache.delete(relatedCache.keys().next().value);
+ relatedCache.set(j.id,result);
+ return result;
 }
 function renderRelated(j){
- const rows=relatedFor(j);
- $('relatedJobs').innerHTML='<h3 id="relatedTitle">関連する職業・似ている職業</h3><p class="related-note">共通するタグ・学問・カテゴリなどから表示しています。</p>'+(rows.length?'<div class="related-grid">'+rows.map(({job:k,reasons})=>`<button type="button" class="related-card" style="${categoryStyle(k.category)}" data-related-job="${k.id}">${imageMarkup(k,'related-image')}<span class="related-name">${esc(k.name)}</span><span class="related-reason">${esc(reasons.join('・'))}</span></button>`).join('')+'</div>':'<p class="muted">関連する職業は見つかりませんでした。</p>');
+ const {similar,connected}=relatedFor(j);
+ const group=(title,rows)=>'<div class="related-group"><h4>'+esc(title)+'</h4>'+
+  (rows.length?'<div class="related-grid">'+rows.map(({job:k,reasons})=>`<button type="button" class="related-card" style="${categoryStyle(k.category)}" data-related-job="${esc(k.id)}">${imageMarkup(k,'related-image')}<span class="related-name">${esc(k.name)}</span><span class="related-category">${esc(k.category)}</span><span class="related-reason">${reasons.map(r=>`<span>${esc(r)}</span>`).join('')}</span></button>`).join('')+'</div>':'<p class="muted">共通点のある職業は見つかりませんでした。</p>')+'</div>';
+ $('relatedJobs').innerHTML='<h3 id="relatedTitle">関連する職業・似ている職業</h3><p class="related-note">仕事内容や登録された学問・タグなどの共通点から表示しています。</p>'+group('仕事内容が近い職業',similar)+group('興味や学びがつながる職業',connected);
 }
 function selectJob(id,fromRelated=false){
  if(!BY_ID.has(id))return;
