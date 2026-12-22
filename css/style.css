@@ -333,3 +333,29 @@
 #jobModal #detail .school-course-chip:hover {
   background:var(--category-bg,#edf0f4);
 }
+
+/* STEP1: detail tags inherit the selected occupation's own palette.
+   Active tags retain a distinct filled appearance and pressed state. */
+#jobModal #detail .detail-tags .detail-tag {
+  background:var(--category-bg,#edf0f4);
+  color:var(--category-ink,#37404c);
+  border-color:var(--category-color,#64748b);
+}
+#jobModal #detail .detail-tags .detail-tag:hover {
+  box-shadow:0 0 0 1px var(--category-color,#64748b);
+}
+#jobModal #detail .detail-tags .detail-tag.active {
+  background:var(--category-ink,#37404c)!important;
+  color:#fff!important;
+  border-color:var(--category-ink,#37404c)!important;
+}
+.related-group + .related-group{margin-top:16px}
+.related-group h4{font-size:14px;color:var(--ink);margin:0 0 8px;line-height:1.5}
+.related-card .related-category{
+  color:var(--category-ink,#37404c);
+  background:var(--category-bg,#edf0f4);
+  font-size:10px;font-weight:700;
+  border-radius:5px;padding:3px 6px;margin:0 8px 6px;
+  max-width:calc(100% - 16px);overflow-wrap:anywhere;
+}
+.related-card .related-reason{display:flex;flex-direction:column;gap:3px;line-height:1.4}
