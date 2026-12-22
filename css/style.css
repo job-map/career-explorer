@@ -291,3 +291,10 @@
 }
 .detail-hero {padding-left:10px}
 .compare-job-heading {border-top:4px solid var(--category-color,#64748B);padding-top:6px}
+
+/* Keep original image sizing even when the PNG/JPG has not been uploaded. */
+.career-image-slot{display:block;position:relative;width:100%;min-width:0;}
+.career-image-slot .related-image{display:block;}
+.career-image-placeholder{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:8px;border-radius:inherit;background:var(--neutral-tag-bg,#eff4ff);color:var(--sub,#69768e);font-size:clamp(11px,1.2vw,14px);font-weight:600;pointer-events:none;}
+.career-image-slot.image-missing img{visibility:hidden;}
+.career-image-slot.image-missing .career-image-placeholder{display:flex;}
