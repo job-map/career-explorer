@@ -71,7 +71,20 @@ function categoryStyle(category){
  const c=Object.prototype.hasOwnProperty.call(map,category)?map[category]:{color:'#64748B',ink:'#37404c',bg:'#edf0f4'};
  return `--category-color:${c.color};--category-ink:${c.ink};--category-bg:${c.bg}`;
 }
-function card(j){return `<div class="job-card ${state.selected===j.id?'selected':''}" data-job="${j.id}" style="${categoryStyle(j.category)}" role="button" tabindex="0" aria-label="${esc(j.name)}の詳細を見る"><img class="job-image" loading="lazy" src="${esc(j.image)}" alt="" onerror="this.style.visibility='hidden'"><div class="card-body"><div class="job-category">${esc(j.category)}</div><div class="job-name">${esc(j.name)}</div><div class="job-tags">${j.tags.slice(0,4).map(t=>`<button type="button" class="job-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-label="タグ『${esc(t)}』で職業を絞り込む" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div><div class="card-star">${starButton(j)}</div></div></div>`}
+// The real image is always attempted first. Missing files preserve the original image dimensions.
+function showImageFallback(img){
+ img.closest('.career-image-slot')?.classList.add('image-missing');
+ img.setAttribute('aria-hidden','true');
+}
+function imageMarkup(j, cls, lazy=true, descriptive=false){
+ const label=descriptive?j.name+'の職業イメージ':'';
+ return `<span class="career-image-slot"><img class="${cls}" ${lazy?'loading="lazy" ':''}src="${esc(j.image)}" alt="${esc(label)}" onerror="showImageFallback(this)"><span class="career-image-placeholder">画像準備中</span></span>`;
+}
+// Do not duplicate academic classifications under a misleading specific-example label.
+function hasSpecificExample(j,key,base){
+ return Boolean(j[key]) && (Number(j.id)<=600 || j[key]!==j[base]);
+}
+function card(j){return `<div class="job-card ${state.selected===j.id?'selected':''}" data-job="${j.id}" style="${categoryStyle(j.category)}" role="button" tabindex="0" aria-label="${esc(j.name)}の詳細を見る">${imageMarkup(j,'job-image')}<div class="card-body"><div class="job-category">${esc(j.category)}</div><div class="job-name">${esc(j.name)}</div><div class="job-tags">${j.tags.slice(0,4).map(t=>`<button type="button" class="job-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-label="タグ『${esc(t)}』で職業を絞り込む" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div><div class="card-star">${starButton(j)}</div></div></div>`}
 function listRow(j){return `<div class="job-row ${state.selected===j.id?'selected':''}" data-job="${j.id}" style="${categoryStyle(j.category)}" role="button" tabindex="0" aria-label="${esc(j.name)}の詳細を見る">${starButton(j)}<span class="id-num">${j.id}</span><span class="job-name">${esc(j.name)}</span><span class="job-category">${esc(j.category)}</span></div>`}
 function renderJobs(keepScroll=false,preserveSize=false){updatePageSize(preserveSize);const arr=filtered(),pages=Math.max(1,Math.ceil(arr.length/PAGE_SIZE));state.pageNumber=Math.max(1,Math.min(state.pageNumber,pages));$('resultCount').textContent=`${arr.length}件の職業が見つかりました（${state.pageNumber}/${pages}ページ）`;$('cardMode').classList.toggle('active',state.view==='card');$('listMode').classList.toggle('active',state.view==='list');$('cardMode').setAttribute('aria-pressed',state.view==='card');$('listMode').setAttribute('aria-pressed',state.view==='list');const jobs=arr.slice((state.pageNumber-1)*PAGE_SIZE,state.pageNumber*PAGE_SIZE);$('jobList').className=state.view==='list'?'jobgrid joblist-view':'jobgrid';$('jobList').innerHTML=jobs.length?jobs.map(j=>state.view==='card'?card(j):listRow(j)).join(''):'<p class="notice">該当する職業がありません。検索条件を変更してください。</p>';$('pager').innerHTML=`<button type="button" data-page="prev" ${state.pageNumber===1?'disabled':''}>← 前へ</button><span>${state.pageNumber} / ${pages}</span><button type="button" data-page="next" ${state.pageNumber===pages?'disabled':''}>次へ →</button><label>ページ <input type="number" min="1" max="${pages}" id="pageInput" aria-label="移動先ページ"></label><button type="button" data-page="jump">移動</button>`;if(!keepScroll)$('jobScroll').scrollTop=0}
 function line(title,value){return `<div class="info-item"><strong>${esc(title)}</strong><p>${esc(value||'情報を準備中です。')}</p></div>`}
@@ -91,9 +104,9 @@ function renderDetail(){
  const study=
    `<div class="info-item school-study"><strong>高校での学びとのつながり</strong><p class="track-inline">${esc(j.track||'分類なし')}</p><div class="school-detail-chips">${jobCourses(j).map(c=>`<button type="button" class="school-course-chip" data-school-course="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="school-study-note">仕事に関連する学びの例です。履修や文理選択を指定するものではありません。${['456','457','458','459','460','464','467'].includes(j.id)?' 教える専門分野により関連科目は変わります。':''}</p></div>`+
    line('関連する学問の系統（検索用）',j.fields)+
-   line('関連する学部・学科の系統（検索用）',j.faculties)+
-   `<div class="info-item academic-original"><strong>具体的な学問の例</strong><p>${esc(j.originalFields)}</p></div>`+
-   `<div class="info-item academic-original"><strong>具体的な学部・学科の例</strong><p>${esc(j.originalFaculties)}</p></div>`+
+   line('関連する学部・学科の系統（検索用）',j.id==='460'?'専門分野によって異なります。':j.faculties)+
+   (hasSpecificExample(j,'originalFields','fields')?`<div class="info-item academic-original"><strong>具体的な学問の例</strong><p>${esc(j.originalFields)}</p></div>`:'')+
+   (hasSpecificExample(j,'originalFaculties','faculties')?`<div class="info-item academic-original"><strong>具体的な学部・学科の例</strong><p>${esc(j.originalFaculties)}</p></div>`:'')+
    line('大学・専門学校などで学ぶ意味',j.studyConnection||j.studyValue)+
    `<p class="academic-disclaimer">学問25系統・学部19系統は、進路探究用に作成した暫定分類です。具体的な大学・学部名や進学可能性を限定するものではありません。</p>`;
  const route=
@@ -104,7 +117,7 @@ function renderDetail(){
    line('参照情報',j.source||'職業データ・校内編集資料')+
    (j.sourceUrl?`<div class="info-item"><a href="${esc(j.sourceUrl)}" target="_blank" rel="noopener noreferrer">参照元のページを開く ↗</a></div>`:'');
  const tabs={work,study,route};
- $('detail').innerHTML=`<div class="detail-hero" style="${categoryStyle(j.category)}"><img class="detail-cover" src="${esc(j.image)}" alt="${esc(j.name)}の職業イメージ" onerror="this.style.visibility='hidden'"><div class="detail-heading"><span class="detail-category">${esc(j.category)}</span><h2 class="detail-title">${esc(j.name)}</h2><div class="detail-tags">${j.tags.map(t=>`<button type="button" class="detail-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div></div></div><div class="detail-content"><div class="detail-tabs">${[['work','仕事内容'],['study','学問・学部'],['route','進路・資格']].map(([id,t])=>`<button type="button" data-detail-tab="${id}" class="${state.tab===id?'active':''}">${t}</button>`).join('')}</div><div class="detail-info">${tabs[state.tab]||work}</div></div><div class="detail-action"><button type="button" data-detail-fav="${j.id}" class="${status?'saved':''}">${status?'★ 気になる職業に登録済み':'☆ 気になる職業に追加'}</button><button class="compare-action" type="button" id="detailCompare">候補を比較する (${state.favorites.length})</button></div>`;
+ $('detail').innerHTML=`<div class="detail-hero" style="${categoryStyle(j.category)}">${imageMarkup(j,'detail-cover',false,true)}<div class="detail-heading"><span class="detail-category">${esc(j.category)}</span><h2 class="detail-title">${esc(j.name)}</h2><div class="detail-tags">${j.tags.map(t=>`<button type="button" class="detail-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div></div></div><div class="detail-content"><div class="detail-tabs">${[['work','仕事内容'],['study','学問・学部'],['route','進路・資格']].map(([id,t])=>`<button type="button" data-detail-tab="${id}" class="${state.tab===id?'active':''}">${t}</button>`).join('')}</div><div class="detail-info">${tabs[state.tab]||work}</div></div><div class="detail-action"><button type="button" data-detail-fav="${j.id}" class="${status?'saved':''}">${status?'★ 気になる職業に登録済み':'☆ 気になる職業に追加'}</button><button class="compare-action" type="button" id="detailCompare">候補を比較する (${state.favorites.length})</button></div>`;
 }
 
 // Similarity uses only stored classifications, not an assessment of a student's aptitude.
@@ -140,7 +153,7 @@ function relatedFor(j){
 }
 function renderRelated(j){
  const rows=relatedFor(j);
- $('relatedJobs').innerHTML='<h3 id="relatedTitle">関連する職業・似ている職業</h3><p class="related-note">共通するタグ・学問・カテゴリなどから表示しています。</p>'+(rows.length?'<div class="related-grid">'+rows.map(({job:k,reasons})=>`<button type="button" class="related-card" style="${categoryStyle(k.category)}" data-related-job="${k.id}"><img src="${esc(k.image)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="related-name">${esc(k.name)}</span><span class="related-reason">${esc(reasons.join('・'))}</span></button>`).join('')+'</div>':'<p class="muted">関連する職業は見つかりませんでした。</p>');
+ $('relatedJobs').innerHTML='<h3 id="relatedTitle">関連する職業・似ている職業</h3><p class="related-note">共通するタグ・学問・カテゴリなどから表示しています。</p>'+(rows.length?'<div class="related-grid">'+rows.map(({job:k,reasons})=>`<button type="button" class="related-card" style="${categoryStyle(k.category)}" data-related-job="${k.id}">${imageMarkup(k,'related-image')}<span class="related-name">${esc(k.name)}</span><span class="related-reason">${esc(reasons.join('・'))}</span></button>`).join('')+'</div>':'<p class="muted">関連する職業は見つかりませんでした。</p>');
 }
 function selectJob(id,fromRelated=false){
  if(!BY_ID.has(id))return;
