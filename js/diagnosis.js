@@ -1,18 +1,82 @@
 'use strict';
-const QUESTIONS=[
- ['人と話したり、相手の話を聞いたりすることが好きだ。','人と関わる',['接客','人と関わる','営業','相談']],
- ['困っている人を支えたり、誰かの成長を手助けしたりすることに魅力を感じる。','人を支える',['人を支える','相談','福祉','支援']],
- ['人に何かを教えたり、分かりやすく説明したりすることが好きだ。','教える・育てる',['教える','教育','保育','指導']],
- ['数字やデータを見て、規則性や理由を考えることが好きだ。','データを分析する',['データ・分析','調査','研究','IT・デジタル']],
- ['答えがすぐ出ないことでも、調べたり試したりして原因や仕組みを明らかにしたい。','調べる・研究する',['研究','調査','科学','データ・分析']],
- ['絵・文章・映像・音楽などを使って、自分なりに表現することが好きだ。','表現する・デザインする',['デザイン','表現','映像','音楽','企画・アイデア']],
- ['機械やPC、道具などが、どのような仕組みで動いているのか気になる。','機械・ITを扱う',['IT・デジタル','機械・設備','ものづくり']],
- ['手を動かして、ものを作ったり組み立てたりすることが好きだ。','ものをつくる',['ものづくり','製造','デザイン','建築・まちづくり']],
- ['生き物、健康、食、自然、環境などに関心がある。','生命・自然に関わる',['生き物','医療','環境','自然','食']],
- ['ニュースや社会問題を見て、「どうすれば社会がよくなるか」を考えることがある。','社会をよりよくする',['法律・公共','社会','国際','まちづくり']],
- ['新しい企画やサービスを考えたり、人を巻き込んで実行したりすることが好きだ。','企画する・挑戦する',['企画・アイデア','ビジネス・経営','販売・提案']],
- ['手順を整理し、正確さを意識しながらコツコツ進めることは苦にならない。','整える・着実に進める',['事務・正確さ','資格・専門職','品質・管理']]
+// 探究の入口として使う独自の興味整理。適性検査として標準化したものではありません。
+const INTEREST_AXES = [
+ {id:'practical',label:'つくる・動かす',description:'道具や設備を使い、形や仕組みをつくる活動',
+  tags:['ものづくり','機械・設備','建築・まちづくり','屋外・現場','運転・交通','農林水産'],
+  questions:['模型や道具を組み立てて、実際に動く形にすることに興味がある。','機械や設備を点検し、使いやすい状態に整えることに興味がある。']},
+ {id:'investigate',label:'調べる・分析する',description:'疑問を調べ、根拠をもとに仕組みを考える活動',
+  tags:['研究・探究','データ・分析','IT・デジタル','自然・環境'],
+  questions:['身近な疑問について資料やデータを集め、理由を考えることに興味がある。','予想を立てて実験や調査を行い、結果を確かめることに興味がある。']},
+ {id:'create',label:'表現する・生み出す',description:'文章やデザインなどで新しい表現を生み出す活動',
+  tags:['表現・クリエイティブ','企画・アイデア','食・料理'],
+  questions:['文章や絵、音楽などを使って、自分の考えを作品にすることに興味がある。','見た人に伝わるように、映像やデザインの表現を工夫することに興味がある。']},
+ {id:'support',label:'教える・支える',description:'人の学びや生活を支え、対話する活動',
+  tags:['教える','人を支える','人と関わる','医療・健康','子ども','動物','接客・サービス'],
+  questions:['相手が理解できるように、難しいことを分かりやすく説明することに興味がある。','困っている人の話を聞き、その人に合った支え方を考えることに興味がある。']},
+ {id:'lead',label:'企画する・働きかける',description:'提案や話し合いを通して、人や社会に働きかける活動',
+  tags:['企画・アイデア','ビジネス・経営','販売・提案','法律・公共','国際・語学','安全・防災','スポーツ'],
+  questions:['みんなの希望を聞きながら、新しい企画を立てて実行することに興味がある。','意見の違う人と話し合い、納得できる案を提案することに興味がある。']},
+ {id:'organize',label:'整える・確かめる',description:'情報や手順を整理し、正確さを確かめる活動',
+  tags:['事務・正確さ','データ・分析','法律・公共','ビジネス・経営','安全・防災'],
+  questions:['資料や数字を整理し、間違いがないか一つずつ確かめることに興味がある。','作業の手順を整理し、誰でも進めやすいように整えることに興味がある。']}
 ];
-function renderQuestions(){const labels=['まったく当てはまらない','あまり当てはまらない','どちらともいえない','やや当てはまる','とても当てはまる'];$('questions').innerHTML=QUESTIONS.map((q,i)=>`<div class="question"><strong>${i+1}. ${esc(q[0])}</strong><div class="scale">${labels.map((t,k)=>`<label><input type="radio" name="q${i}" value="${k+1}" ${state.diagnosis[i]===k+1?'checked':''}><span>${t}</span></label>`).join('')}</div></div>`).join('');$('questions').addEventListener('change',e=>{if(e.target.matches('input[type="radio"]')){const i=Number(e.target.name.slice(1));state.diagnosis[i]=Number(e.target.value);$('answeredLabel').textContent=`回答 ${state.diagnosis.filter(Boolean).length} / 12問`;}})}
-// Strict, token-based academic filters: 「情報学」と「情報工学」は別の学問として扱う。
-function diagnosisResult(){if(QUESTIONS.some((_,i)=>!state.diagnosis[i])){const idx=QUESTIONS.findIndex((_,i)=>!state.diagnosis[i]);alert(`${idx+1}問目が未回答です。`);return}const ranks=QUESTIONS.map((q,i)=>({label:q[1],value:state.diagnosis[i],keywords:q[2],i})).sort((a,b)=>b.value-a.value||a.i-b.i).slice(0,4);const counts=new Map;for(const j of JOBS)for(const t of j.tags)counts.set(t,(counts.get(t)||0)+1);const score=new Map;for(const [i,r] of ranks.entries()){const weight=Math.max(0,r.value-2)*(4-i);if(!weight)continue;for(const tag of counts.keys())for(const word of r.keywords)if(normal(tag).includes(normal(word)))score.set(tag,(score.get(tag)||0)+weight)}const tags=[...score.entries()].sort((a,b)=>b[1]-a[1]||(counts.get(b[0])-counts.get(a[0]))).slice(0,8).map(x=>x[0]);$('diagnosisOutput').innerHTML=`<div class="rank-grid">${ranks.map((r,i)=>`<div class="rank-item"><strong>${i+1}位　${esc(r.label)}</strong><p>興味の強さ：${['','とても低い','やや低い','どちらともいえない','やや高い','とても高い'][r.value]}</p></div>`).join('')}</div><h3>このタグから職業を探してみよう</h3><div class="tag-suggestions">${tags.map(t=>`<button type="button" data-suggest="${esc(t)}">#${esc(t)} ↗</button>`).join('')||'<p class="muted">興味に合うタグが見つからない場合も、職業一覧から自由に探せます。</p>'}</div>`;openModal('diagnosisModal')}
+// 各分野に2問ずつ。質問順を分野ごとに固めず、回答の重複を避ける。
+const QUESTIONS=[0,1].flatMap(n=>INTEREST_AXES.map(a=>({axis:a.id,text:a.questions[n]})));
+const INTEREST_LABELS=['','興味は低い','やや低い','どちらともいえない','やや高い','興味は高い'];
+function renderQuestions(){
+ bindInterestEvents();
+ $('questions').innerHTML=QUESTIONS.map((q,i)=>`<fieldset class="question interest-question"><legend>${i+1}. ${esc(q.text)}</legend><div class="interest-scale">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="interest-q${i}" value="${v}" ${state.diagnosis[i]===v?'checked':''} aria-label="${esc(INTEREST_LABELS[v])}"><span>${v}</span></label>`).join('')}</div></fieldset>`).join('');
+ updateInterestProgress();
+}
+function updateInterestProgress(){
+ $('answeredLabel').textContent=`回答 ${QUESTIONS.filter((_,i)=>Number.isInteger(state.diagnosis[i])&&state.diagnosis[i]>=1&&state.diagnosis[i]<=5).length} / ${QUESTIONS.length}問`;
+}
+function interestScores(answers){
+ return INTEREST_AXES.map(a=>{
+  const values=QUESTIONS.map((q,i)=>q.axis===a.id?answers[i]:null).filter(v=>Number.isInteger(v)&&v>=1&&v<=5);
+  const mean=values.length===a.questions.length?values.reduce((s,v)=>s+v,0)/values.length:null;
+  return {...a,mean,percent:mean===null?null:(mean-1)*25};
+ }).sort((a,b)=>(b.mean??0)-(a.mean??0));
+}
+function interestSuggestions(ranks){
+ const available=new Set(JOBS.flatMap(j=>j.tags||[]));
+ const positive=ranks.filter(r=>r.mean!==null&&r.mean>3);
+ const candidates=new Map();
+ for(const r of positive)for(const t of r.tags)if(available.has(t)){
+  const prev=candidates.get(t)||0;candidates.set(t,prev+(r.mean-3));
+ }
+ return [...candidates].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).slice(0,8).map(([t])=>t);
+}
+function diagnosisResult(){
+ const missing=QUESTIONS.findIndex((_,i)=>!Number.isInteger(state.diagnosis[i])||state.diagnosis[i]<1||state.diagnosis[i]>5);
+ if(missing>=0){
+  alert(`${missing+1}問目が未回答です。`);
+  $('questions').querySelector(`input[name="interest-q${missing}"]`)?.focus();
+  return;
+ }
+ const ranks=interestScores(state.diagnosis),tags=interestSuggestions(ranks);
+ const top=ranks.filter(r=>r.mean>3);
+ const cutoff=top.length>3?top[2].mean:0;
+ const highlights=top.filter(r=>r.mean>=cutoff);
+ const headline=highlights.length===0?'今回は強い興味の方向がまだ見えていません。気になる活動を自由に探してみましょう。':
+  highlights.length===6?'どの活動にも興味がある傾向です。気になるタグから探してみましょう。':
+  `興味が比較的高かった活動は「${highlights.map(r=>r.label).join('」「')}」です。`;
+ $('diagnosisOutput').innerHTML=`<p class="interest-summary">${esc(headline)}</p><div class="interest-results">${ranks.map(r=>`<div class="interest-result"><div class="interest-result-label"><strong>${esc(r.label)}</strong><span>平均 ${r.mean.toFixed(1)} / 5</span></div><div class="interest-meter" role="img" aria-label="${esc(r.label)} 平均5段階中${r.mean.toFixed(1)}"><span style="width:${r.percent}%"></span></div><p>${esc(r.description)}</p></div>`).join('')}</div><p class="muted">各分野2問の平均です。同点の分野は同じ値で表示します。回答時点の興味を整理する目安です。</p><h3>このタグから職業を探してみよう</h3><div class="tag-suggestions">${tags.length?tags.map(t=>`<button type="button" data-suggest="${esc(t)}">#${esc(t)} ↗</button>`).join(''):'<p class="muted">興味が高めの回答に対応するタグがありません。職業一覧から自由に探せます。</p>'}</div><button type="button" class="text-btn" data-interest-reset>回答をリセット</button>`;
+ openModal('diagnosisModal');
+}
+// Bind after app.js has initialized the shared DOM helpers and state.
+let interestEventsBound=false;
+function bindInterestEvents(){
+ if(interestEventsBound)return;
+ interestEventsBound=true;
+$('questions').addEventListener('change',e=>{
+ if(e.target.matches('input[type="radio"]')&&e.target.name.startsWith('interest-q')){
+  const i=Number(e.target.name.slice('interest-q'.length));
+  if(i>=0&&i<QUESTIONS.length){state.diagnosis[i]=Number(e.target.value);updateInterestProgress();}
+ }
+});
+$('diagnosisOutput').addEventListener('click',e=>{
+ if(!e.target.closest('[data-interest-reset]'))return;
+ state.diagnosis=[];closeModal('diagnosisModal');renderQuestions();
+});
+}
