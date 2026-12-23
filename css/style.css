@@ -454,3 +454,19 @@
 @media(hover:hover){.interest-career-card:hover{box-shadow:0 3px 12px #263f7020;border-color:var(--category-color)}}
 @media(max-width:740px){.interest-career-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.interest-career-grid{grid-template-columns:1fr}.interest-career-card{gap:6px}}
+
+/* Readings and category-based ordering */
+.list-heading{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;min-width:0}
+.list-order{font-size:10px;color:#596a83;font-weight:600;white-space:nowrap}
+.job-name-block{display:flex;flex-direction:column;gap:2px;min-width:0}
+.job-reading,.detail-reading{display:block;min-width:0;font-weight:500;color:#53647d;line-height:1.45}
+.job-reading{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-row .job-name{min-height:0;display:block;line-height:1.4}
+.job-row{min-height:54px}
+.job-modal-panel .detail-reading{font-size:12px;margin:5px 0 2px;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .list-heading{gap:2px 6px}
+ .list-order{font-size:10px}
+ .job-reading{font-size:10px}
+ .job-row .job-name{font-size:13px}
+}
