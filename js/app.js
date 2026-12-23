@@ -10,6 +10,18 @@ const hasSchoolGroup=(j,g)=>jobCourses(j).some(c=>COURSE_GROUP.get(c)===g);
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normal=x=>String(x||'').normalize('NFKC').toLocaleLowerCase('ja').replace(/\s+/g,'');
+// 一覧は既存カテゴリの掲載順、同じカテゴリ内は職業の読み仮名順。
+const JOB_READINGS=window.CAREER_JOB_READINGS||{};
+const jobReading=j=>JOB_READINGS[j.id]||'';
+const readingKey=x=>normal(x).replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const CATEGORY_ORDER=[...new Set([...Object.keys(window.CAREER_CATEGORY_COLORS||{}),...JOBS.map(j=>j.category)])].filter(c=>JOBS.some(j=>j.category===c));
+const categoryRank=new Map(CATEGORY_ORDER.map((c,i)=>[c,i]));
+const kanaCollator=new Intl.Collator('ja',{usage:'sort',sensitivity:'variant',ignorePunctuation:true});
+const SORTED_JOBS=[...JOBS].sort((a,b)=>categoryRank.get(a.category)-categoryRank.get(b.category)||kanaCollator.compare(readingKey(jobReading(a)||a.name),readingKey(jobReading(b)||b.name))||kanaCollator.compare(a.name,b.name));
+function readingMarkup(j,cls='job-reading'){
+ const reading=jobReading(j);
+ return reading?`<span class="${cls}" title="${esc(reading)}">${esc(reading)}</span>`:'';
+}
 function readSaved(){try{const r=JSON.parse(localStorage.getItem('careerCompareSavedV1')||'[]');return Array.isArray(r)?[...new Set(r.filter(id=>BY_ID.has(id)))]:[]}catch{return []}}
 const state={page:'entry',selected:null,view:'card',pageNumber:1,category:'',query:'',field:'',faculty:'',schoolGroup:'',schoolCourse:'',track:'',tags:[],favoriteOnly:false,favorites:readSaved(),tab:'work',compare:[],diagnosis:[]};
 let PAGE_SIZE=24;
@@ -23,9 +35,9 @@ function updatePageSize(preserve=false){
  const nextCols=Math.max(1,Math.min(9,Math.floor((width+gap)/(min+gap))));
  const cardWidth=(width-gap*(nextCols-1))/nextCols;
  const available=Math.max(0,window.innerHeight-($('jobScroll').getBoundingClientRect().top+(window.scrollY||0))-64);
- const estimate=cardWidth*(window.innerWidth <= 600 ? 0.75 : 0.625)+148;
+ const estimate=cardWidth*(window.innerWidth <= 600 ? 0.75 : 0.625)+168;
  const rows=Math.max(2,Math.min(5,Math.floor((available+gap)/(estimate+gap))));
- const nextSize=state.view==='card'?nextCols*rows:Math.max(12,Math.min(40,Math.floor(available/48)));
+ const nextSize=state.view==='card'?nextCols*rows:Math.max(12,Math.min(40,Math.floor(available/56)));
  if(preserve&&nextSize!==PAGE_SIZE)state.pageNumber=Math.floor((state.pageNumber-1)*PAGE_SIZE/nextSize)+1;
  PAGE_SIZE=nextSize;columns=nextCols;$('jobList').style.setProperty('--job-cols',columns);
 }
@@ -43,7 +55,7 @@ function academicOptions(key, selectId, blankLabel){
  const sorted=[...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ja'));
  $(selectId).innerHTML=`<option value="">${blankLabel}</option>`+sorted.map(([name,n])=>`<option value="${esc(name)}">${esc(name)}（${n}職種）</option>`).join('');
 }
-function makeOptions(){const cats=[...new Set(JOBS.map(j=>j.category))].sort((a,b)=>a.localeCompare(b,'ja'));$('categorySelect').innerHTML='<option value="">すべてのカテゴリ</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');const tags=[...new Set(JOBS.flatMap(j=>j.tags))].sort((a,b)=>a.localeCompare(b,'ja'));$('tagSelect').innerHTML='<option value="">タグを追加</option>'+tags.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');academicOptions('fields','fieldSelect','すべての学問系統');academicOptions('faculties','facultySelect','すべての学部・学科系統');$('jobTotal').textContent=JOBS.length+'職種を掲載';}
+function makeOptions(){const cats=CATEGORY_ORDER;$('categorySelect').innerHTML='<option value="">すべてのカテゴリ</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');const tags=[...new Set(JOBS.flatMap(j=>j.tags))].sort((a,b)=>a.localeCompare(b,'ja'));$('tagSelect').innerHTML='<option value="">タグを追加</option>'+tags.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');academicOptions('fields','fieldSelect','すべての学問系統');academicOptions('faculties','facultySelect','すべての学部・学科系統');$('jobTotal').textContent=JOBS.length+'職種を掲載';}
 function schoolOption(value,label,count){return '<option value="'+esc(value)+'">'+esc(label)+'（'+count+'職種）</option>'}
 function makeSchoolOptions(){
  $('schoolGroupSelect').innerHTML='<option value="">すべての教科</option>'+Object.keys(SCHOOL_COURSES).map(g=>schoolOption(g,g,JOBS.filter(j=>hasSchoolGroup(j,g)).length)).join('');
@@ -59,7 +71,7 @@ function updateSchoolCourses(){
  $('schoolCourseSelect').value=state.schoolCourse;
  $('trackSelect').value=state.track;
 }
-function filtered(){const q=normal(state.query);return JOBS.filter(j=>(!state.category||j.category===state.category)&&(!state.field||academicTerms(j.fields).includes(state.field))&&(!state.faculty||academicTerms(j.faculties).includes(state.faculty))&&(!state.schoolGroup||hasSchoolGroup(j,state.schoolGroup))&&(!state.schoolCourse||jobCourses(j).includes(state.schoolCourse))&&(!state.track||j.track===state.track)&&(!state.favoriteOnly||state.favorites.includes(j.id))&&state.tags.every(t=>j.tags.includes(t))&&(!q||[j.name,j.intro,j.overview].some(v=>normal(v).includes(q))))}
+function filtered(){const q=readingKey(state.query);return SORTED_JOBS.filter(j=>(!state.category||j.category===state.category)&&(!state.field||academicTerms(j.fields).includes(state.field))&&(!state.faculty||academicTerms(j.faculties).includes(state.faculty))&&(!state.schoolGroup||hasSchoolGroup(j,state.schoolGroup))&&(!state.schoolCourse||jobCourses(j).includes(state.schoolCourse))&&(!state.track||j.track===state.track)&&(!state.favoriteOnly||state.favorites.includes(j.id))&&state.tags.every(t=>j.tags.includes(t))&&(!q||[j.name,j.intro,j.overview].some(v=>readingKey(v).includes(q))||readingKey(jobReading(j)).includes(q)))}
 function updateTags(){const active=$('activeTags');active.innerHTML=[...([['schoolGroup','教科'],['schoolCourse','科目'],['track','文理']].filter(([key])=>state[key]).map(([key,title])=>`<button class="active-tag school-active" type="button" data-clear-school="${key}">${title}：${esc(state[key])} ×</button>`)),...(state.field?[`<button class="active-tag academic-active" type="button" data-clear-academic="field">学問：${esc(state.field)} ×</button>`]:[]),...(state.faculty?[`<button class="active-tag academic-active" type="button" data-clear-academic="faculty">学部：${esc(state.faculty)} ×</button>`]:[]),...state.tags.map(t=>`<button class="active-tag" data-remove-tag="${esc(t)}" type="button">#${esc(t)} ×</button>`)].join('')||'<span class="muted">選択中の条件はありません。</span>';}
 function setFilters(reset=true){if(reset)state.pageNumber=1;updateTags();renderJobs()}
 function toggleTagFilter(tag){if(!tag)return;if(!$('jobModal').classList.contains('hidden'))closeModal('jobModal');const index=state.tags.indexOf(tag);if(index>=0)state.tags.splice(index,1);else state.tags.push(tag);state.pageNumber=1;state.favoriteOnly=false;$('onlyFavorites').checked=false;showPage('explore');setFilters();}
@@ -84,8 +96,8 @@ function imageMarkup(j, cls, lazy=true, descriptive=false){
 function hasSpecificExample(j,key,base){
  return Boolean(j[key]) && (Number(j.id)<=600 || j[key]!==j[base]);
 }
-function card(j){return `<div class="job-card ${state.selected===j.id?'selected':''}" data-job="${j.id}" style="${categoryStyle(j.category)}" role="button" tabindex="0" aria-label="${esc(j.name)}の詳細を見る">${imageMarkup(j,'job-image')}<div class="card-body"><div class="job-category">${esc(j.category)}</div><div class="job-name">${esc(j.name)}</div><div class="job-tags">${j.tags.slice(0,4).map(t=>`<button type="button" class="job-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-label="タグ『${esc(t)}』で職業を絞り込む" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div><div class="card-star">${starButton(j)}</div></div></div>`}
-function listRow(j){return `<div class="job-row ${state.selected===j.id?'selected':''}" data-job="${j.id}" style="${categoryStyle(j.category)}" role="button" tabindex="0" aria-label="${esc(j.name)}の詳細を見る">${starButton(j)}<span class="id-num">${j.id}</span><span class="job-name">${esc(j.name)}</span><span class="job-category">${esc(j.category)}</span></div>`}
+function card(j){return `<div class="job-card ${state.selected===j.id?'selected':''}" data-job="${j.id}" style="${categoryStyle(j.category)}" role="button" tabindex="0" aria-label="${esc(j.name)}の詳細を見る">${imageMarkup(j,'job-image')}<div class="card-body"><div class="job-category">${esc(j.category)}</div><div class="job-name-block"><div class="job-name">${esc(j.name)}</div></div><div class="job-tags">${j.tags.slice(0,4).map(t=>`<button type="button" class="job-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-label="タグ『${esc(t)}』で職業を絞り込む" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div><div class="card-star">${starButton(j)}</div></div></div>`}
+function listRow(j){return `<div class="job-row ${state.selected===j.id?'selected':''}" data-job="${j.id}" style="${categoryStyle(j.category)}" role="button" tabindex="0" aria-label="${esc(j.name)}の詳細を見る">${starButton(j)}<span class="id-num">${j.id}</span><span class="job-name-block">${readingMarkup(j)}<span class="job-name">${esc(j.name)}</span></span><span class="job-category">${esc(j.category)}</span></div>`}
 function renderJobs(keepScroll=false,preserveSize=false){updatePageSize(preserveSize);const arr=filtered(),pages=Math.max(1,Math.ceil(arr.length/PAGE_SIZE));state.pageNumber=Math.max(1,Math.min(state.pageNumber,pages));$('resultCount').textContent=`${arr.length}件の職業が見つかりました（${state.pageNumber}/${pages}ページ）`;$('cardMode').classList.toggle('active',state.view==='card');$('listMode').classList.toggle('active',state.view==='list');$('cardMode').setAttribute('aria-pressed',state.view==='card');$('listMode').setAttribute('aria-pressed',state.view==='list');const jobs=arr.slice((state.pageNumber-1)*PAGE_SIZE,state.pageNumber*PAGE_SIZE);$('jobList').className=state.view==='list'?'jobgrid joblist-view':'jobgrid';$('jobList').innerHTML=jobs.length?jobs.map(j=>state.view==='card'?card(j):listRow(j)).join(''):'<p class="notice">該当する職業がありません。検索条件を変更してください。</p>';$('pager').innerHTML=`<button type="button" data-page="prev" ${state.pageNumber===1?'disabled':''}>← 前へ</button><span>${state.pageNumber} / ${pages}</span><button type="button" data-page="next" ${state.pageNumber===pages?'disabled':''}>次へ →</button><label>ページ <input type="number" min="1" max="${pages}" id="pageInput" aria-label="移動先ページ"></label><button type="button" data-page="jump">移動</button>`;if(!keepScroll)$('jobScroll').scrollTop=0}
 function line(title,value){return `<div class="info-item"><strong>${esc(title)}</strong><p>${esc(value||'情報を準備中です。')}</p></div>`}
 function renderDetail(){
@@ -119,7 +131,7 @@ function renderDetail(){
    line('参照情報',j.source||'職業データ・校内編集資料')+
    (j.sourceUrl?`<div class="info-item"><a href="${esc(j.sourceUrl)}" target="_blank" rel="noopener noreferrer">参照元のページを開く ↗</a></div>`:'');
  const tabs={work,study,route};
- $('detail').innerHTML=`<div class="detail-hero">${imageMarkup(j,'detail-cover',false,true)}<div class="detail-heading"><span class="detail-category">${esc(j.category)}</span><h2 class="detail-title">${esc(j.name)}</h2><div class="detail-tags">${j.tags.map(t=>`<button type="button" class="detail-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div></div></div><div class="detail-content"><div class="detail-tabs">${[['work','仕事内容'],['study','学問・学部'],['route','進路・資格']].map(([id,t])=>`<button type="button" data-detail-tab="${id}" class="${state.tab===id?'active':''}">${t}</button>`).join('')}</div><div class="detail-info">${tabs[state.tab]||work}</div></div><div class="detail-action"><button type="button" data-detail-fav="${j.id}" class="${status?'saved':''}">${status?'★ 気になる職業に登録済み':'☆ 気になる職業に追加'}</button><button class="compare-action" type="button" id="detailCompare">候補を比較する (${state.favorites.length})</button></div>`;
+ $('detail').innerHTML=`<div class="detail-hero">${imageMarkup(j,'detail-cover',false,true)}<div class="detail-heading"><span class="detail-category">${esc(j.category)}</span>${readingMarkup(j,'detail-reading')}<h2 class="detail-title">${esc(j.name)}</h2><div class="detail-tags">${j.tags.map(t=>`<button type="button" class="detail-tag ${state.tags.includes(t)?'active':''}" data-filter-tag="${esc(t)}" aria-pressed="${state.tags.includes(t)}">#${esc(t)}</button>`).join('')}</div></div></div><div class="detail-content"><div class="detail-tabs">${[['work','仕事内容'],['study','学問・学部'],['route','進路・資格']].map(([id,t])=>`<button type="button" data-detail-tab="${id}" class="${state.tab===id?'active':''}">${t}</button>`).join('')}</div><div class="detail-info">${tabs[state.tab]||work}</div></div><div class="detail-action"><button type="button" data-detail-fav="${j.id}" class="${status?'saved':''}">${status?'★ 気になる職業に登録済み':'☆ 気になる職業に追加'}</button><button class="compare-action" type="button" id="detailCompare">候補を比較する (${state.favorites.length})</button></div>`;
 }
 
 // Related jobs use two independent rankings over the existing master data.
