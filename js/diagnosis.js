@@ -57,6 +57,49 @@ function interestSuggestions(ranks){
  }
  return [...candidates].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).slice(0,8).map(([t])=>t);
 }
+// 回答と登録タグの共通点を使った探索候補。能力や適性の判定には使わない。
+function interestCareerMatches(ranks,limit=6){
+ const positive=ranks.filter(r=>r.mean!==null&&r.mean>3);
+ if(!positive.length)return [];
+ const frequency=new Map();
+ for(const j of JOBS)for(const t of new Set(j.tags||[]))frequency.set(t,(frequency.get(t)||0)+1);
+ const pool=JOBS.map(job=>{
+  const tags=new Set(job.tags||[]);
+  const matches=positive.map(axis=>{
+   const common=axis.tags.filter(t=>tags.has(t)).sort((a,b)=>(frequency.get(a)||0)-(frequency.get(b)||0));
+   const strength=common.length?Math.min(2,common.reduce((n,t)=>n+Math.log(1+JOBS.length/(frequency.get(t)||1)),0)/3):0;
+   return {axis:axis.id,label:axis.label,common,score:(axis.mean-3)*strength};
+  }).filter(m=>m.common.length);
+  return {job,matches,score:matches.reduce((s,m)=>s+m.score,0)};
+ }).filter(x=>x.matches.length);
+ const chosen=[],ids=new Set(),categories=new Map(),axes=new Set();
+ while(chosen.length<limit&&pool.length){
+  let best=-1,bestValue=-Infinity;
+  pool.forEach((x,i)=>{
+   if(ids.has(x.job.id))return;
+   const categoryCount=categories.get(x.job.category)||0;
+   const novelty=x.matches.reduce((n,m)=>n+(axes.has(m.axis)?0:m.score),0);
+   const value=x.score+novelty*0.6-categoryCount*1.4;
+   if(value>bestValue||(value===bestValue&&best>=0&&String(x.job.id)<String(pool[best].job.id))){best=i;bestValue=value;}
+  });
+  if(best<0)break;
+  const item=pool[best];chosen.push(item);ids.add(item.job.id);
+  categories.set(item.job.category,(categories.get(item.job.category)||0)+1);
+  item.matches.forEach(m=>axes.add(m.axis));
+ }
+ return chosen;
+}
+function interestCareerMarkup(ranks){
+ const rows=interestCareerMatches(ranks);
+ const cards=rows.map(({job,matches})=>{
+  const reason=matches.slice().sort((a,b)=>b.score-a.score).slice(0,2);
+  return `<button type="button" class="interest-career-card" data-diagnosis-job="${esc(job.id)}" style="${categoryStyle(job.category)}">
+   <span class="interest-career-category">${esc(job.category)}</span><strong>${esc(job.name)}</strong>
+   <span class="interest-career-reason">${reason.map(m=>`<span>${esc(m.label)} · #${esc(m.common.slice(0,2).join(' / '))}</span>`).join('')}</span>
+   <span class="interest-career-link">職業の詳細を見る →</span></button>`;
+ }).join('');
+ return `<section class="interest-careers"><h3>興味から広がる職業</h3><p class="muted">回答が高めだった活動と、職業の検索タグの共通点から候補を選びました。</p>${cards?'<div class="interest-career-grid">'+cards+'</div>':'<p class="muted">対応する候補がありません。職業一覧から自由に探してみましょう。</p>'}</section>`;
+}
 function diagnosisResult(){
  const missing=QUESTIONS.findIndex((_,i)=>!Number.isInteger(state.diagnosis[i])||state.diagnosis[i]<1||state.diagnosis[i]>5);
  if(missing>=0){
@@ -71,7 +114,7 @@ function diagnosisResult(){
  const headline=highlights.length===0?'今回は強い興味の方向がまだ見えていません。気になる活動を自由に探してみましょう。':
   highlights.length===6?'どの活動にも興味がある傾向です。気になるタグから探してみましょう。':
   `興味が比較的高かった活動は「${highlights.map(r=>r.label).join('」「')}」です。`;
- $('diagnosisOutput').innerHTML=`<p class="interest-summary">${esc(headline)}</p><div class="interest-results">${ranks.map(r=>`<div class="interest-result"><div class="interest-result-label"><strong>${esc(r.label)}</strong><span>平均 ${r.mean.toFixed(1)} / 5</span></div><div class="interest-meter" role="img" aria-label="${esc(r.label)} 平均5段階中${r.mean.toFixed(1)}"><span style="width:${r.percent}%"></span></div><p>${esc(r.description)}</p></div>`).join('')}</div><p class="muted">各分野2問の平均です。同点の分野は同じ値で表示します。回答時点の興味を整理する目安です。</p><h3>このタグから職業を探してみよう</h3><div class="tag-suggestions">${tags.length?tags.map(t=>`<button type="button" data-suggest="${esc(t)}">#${esc(t)} ↗</button>`).join(''):'<p class="muted">興味が高めの回答に対応するタグがありません。職業一覧から自由に探せます。</p>'}</div><button type="button" class="text-btn" data-interest-reset>回答をリセット</button>`;
+ $('diagnosisOutput').innerHTML=`<p class="interest-summary">${esc(headline)}</p><div class="interest-results">${ranks.map(r=>`<div class="interest-result"><div class="interest-result-label"><strong>${esc(r.label)}</strong><span>平均 ${r.mean.toFixed(1)} / 5</span></div><div class="interest-meter" role="img" aria-label="${esc(r.label)} 平均5段階中${r.mean.toFixed(1)}"><span style="width:${r.percent}%"></span></div><p>${esc(r.description)}</p></div>`).join('')}</div>${interestCareerMarkup(ranks)}<p class="muted">各分野2問の平均です。同点の分野は同じ値で表示します。回答時点の興味を整理する目安です。</p><h3>このタグから職業を探してみよう</h3><div class="tag-suggestions">${tags.length?tags.map(t=>`<button type="button" data-suggest="${esc(t)}">#${esc(t)} ↗</button>`).join(''):'<p class="muted">興味が高めの回答に対応するタグがありません。職業一覧から自由に探せます。</p>'}</div><button type="button" class="text-btn" data-interest-reset>回答をリセット</button>`;
  openModal('diagnosisModal');
 }
 // Bind after app.js has initialized the shared DOM helpers and state.
@@ -86,6 +129,8 @@ $('questions').addEventListener('change',e=>{
  }
 });
 $('diagnosisOutput').addEventListener('click',e=>{
+ const job=e.target.closest('[data-diagnosis-job]');
+ if(job){selectJob(job.dataset.diagnosisJob);return;}
  if(!e.target.closest('[data-interest-reset]'))return;
  state.diagnosis=[];closeModal('diagnosisModal');renderQuestions();
 });
