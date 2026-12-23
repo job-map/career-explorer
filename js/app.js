@@ -47,7 +47,7 @@ function onResize(){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimati
 function saveFavorites(){try{localStorage.setItem('careerCompareSavedV1',JSON.stringify(state.favorites))}catch(e){console.warn('お気に入りを保存できません',e)}$('savedCount').textContent=String(state.favorites.length)}
 const detailTrail=[];
 let listOriginId=null;
-function showPage(page){if(!$('jobModal').classList.contains('hidden')&&page!=='explore')closeModal('jobModal');state.page=page;['entry','diagnosis','explore'].forEach(name=>$(name==='entry'?'entryPage':name==='diagnosis'?'diagnosisPage':'explorePage').classList.toggle('hidden',name!==page));window.scrollTo(0,0);if(page==='explore'){updateTags();renderJobs()}}
+function showPage(page){if(!$('jobModal').classList.contains('hidden')&&page!=='explore')closeModal('jobModal');state.page=page;['entry','diagnosis','explore','learning'].forEach(name=>$(name+'Page').classList.toggle('hidden',name!==page));window.scrollTo(0,0);if(page==='explore'){updateTags();renderJobs()}}
 function academicTerms(value){return String(value||'').split(/[、,，;；\n]+/).map(x=>x.trim()).filter(Boolean)}
 function academicOptions(key, selectId, blankLabel){
  const counts=new Map();
@@ -275,6 +275,17 @@ function boot(){
  document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showPage('entry')));
  $('toDiagnosis').addEventListener('click',()=>showPage('diagnosis'));
  $('toExplore').addEventListener('click',()=>showPage('explore'));
+ $('toLearning').addEventListener('click',()=>{
+  for(const [source,target,type] of [['fieldSelect','learningFields','field'],['facultySelect','learningFaculties','faculty']]){
+   $(target).innerHTML=Array.from($(source).options).filter(o=>o.value).map(o=>`<button type="button" data-learning-type="${type}" data-learning-value="${esc(o.value)}">${esc(o.textContent)} <span aria-hidden="true">→</span></button>`).join('');
+  }
+  showPage('learning');
+ });
+ $('learningPage').addEventListener('click',e=>{
+  const b=e.target.closest('[data-learning-type]');if(!b)return;
+  const type=b.dataset.learningType;if(!['field','faculty'].includes(type))return;
+  $('clearFilters').click();state[type]=b.dataset.learningValue;$(type+'Select').value=state[type];state.pageNumber=1;showPage('explore');
+ });
  if(!JOBS.length)throw new Error('職業データが読み込まれていません。');
  $('previousJob').addEventListener('click',()=>{
  const id=detailTrail.pop();if(!id)return;
