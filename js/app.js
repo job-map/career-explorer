@@ -254,7 +254,7 @@ function openModal(id){if(modalStack.some(x=>x.id===id))return;modalStack.push({
 function closeModal(id){
  const i=modalStack.findIndex(x=>x.id===id);if(i<0)return;
  const entry=modalStack.splice(i,1)[0];$(id).classList.add('hidden');syncModals();
- if(id==='jobModal'){state.selected=null;detailTrail.length=0;const origin=document.querySelector(`#jobList [data-job="${listOriginId}"]`);(origin||$('cardMode')).focus({preventScroll:true});}
+ if(id==='jobModal'){state.selected=null;detailTrail.length=0;const top=modalStack[modalStack.length-1];const origin=top?entry.focus:document.querySelector(`#jobList [data-job="${listOriginId}"]`);(origin||$('cardMode')).focus({preventScroll:true});}
  else if(entry.focus?.isConnected)entry.focus.focus({preventScroll:true});else modalStack[modalStack.length-1]&&$(modalStack[modalStack.length-1].id).querySelector('[data-close]')?.focus({preventScroll:true});
 }
 function boot(){
