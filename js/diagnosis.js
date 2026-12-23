@@ -23,13 +23,23 @@ const INTEREST_AXES = [
 // 各分野に2問ずつ。質問順を分野ごとに固めず、回答の重複を避ける。
 const QUESTIONS=[0,1].flatMap(n=>INTEREST_AXES.map(a=>({axis:a.id,text:a.questions[n]})));
 const INTEREST_LABELS=['','興味は低い','やや低い','どちらともいえない','やや高い','興味は高い'];
+const INTEREST_SHORT_LABELS=['','低い','やや低い','中間','やや高い','高い'];
 function renderQuestions(){
  bindInterestEvents();
- $('questions').innerHTML=QUESTIONS.map((q,i)=>`<fieldset class="question interest-question"><legend>${i+1}. ${esc(q.text)}</legend><div class="interest-scale">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="interest-q${i}" value="${v}" ${state.diagnosis[i]===v?'checked':''} aria-label="${esc(INTEREST_LABELS[v])}"><span>${v}</span></label>`).join('')}</div></fieldset>`).join('');
+ $('questions').innerHTML=QUESTIONS.map((q,i)=>`<fieldset class="interest-card">
+   <legend class="interest-sr-only">${i+1}問目　${esc(q.text)}</legend>
+   <div class="interest-card-title" aria-hidden="true"><span class="interest-number">${String(i+1).padStart(2,'0')}</span><span>${esc(q.text)}</span></div>
+   <div class="interest-options">${[1,2,3,4,5].map(v=>`<label class="interest-option"><input type="radio" name="interest-q${i}" value="${v}" ${state.diagnosis[i]===v?'checked':''} aria-label="${v}、${esc(INTEREST_LABELS[v])}"><span class="interest-option-face"><b>${v}</b><small>${esc(INTEREST_SHORT_LABELS[v])}</small></span></label>`).join('')}</div>
+ </fieldset>`).join('');
  updateInterestProgress();
 }
 function updateInterestProgress(){
- $('answeredLabel').textContent=`回答 ${QUESTIONS.filter((_,i)=>Number.isInteger(state.diagnosis[i])&&state.diagnosis[i]>=1&&state.diagnosis[i]<=5).length} / ${QUESTIONS.length}問`;
+ const count=QUESTIONS.filter((_,i)=>Number.isInteger(state.diagnosis[i])&&state.diagnosis[i]>=1&&state.diagnosis[i]<=5).length;
+ $('answeredLabel').textContent=`回答 ${count} / ${QUESTIONS.length}問`;
+ const progress=$('interestProgress');
+ progress.setAttribute('aria-valuemax',String(QUESTIONS.length));
+ progress.setAttribute('aria-valuenow',String(count));
+ progress.style.setProperty('--progress',`${count/QUESTIONS.length*100}%`);
 }
 function interestScores(answers){
  return INTEREST_AXES.map(a=>{
