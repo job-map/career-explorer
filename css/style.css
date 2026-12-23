@@ -439,3 +439,18 @@
 }
 #diagnosisPage .interest-option input{scroll-margin-block:100px}
 @media(prefers-reduced-motion:reduce){#diagnosisPage *{scroll-behavior:auto!important}}
+
+/* Diagnosis career suggestions */
+.interest-careers{margin:20px 0}
+.interest-careers h3{margin:0 0 5px;font-size:19px;color:#20365b}
+.interest-careers>p{line-height:1.6;margin:0 0 12px}
+.interest-career-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.interest-career-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;text-align:left;padding:13px;border:1px solid #dce4ef;border-top:4px solid var(--category-color);border-radius:12px;background:#fff;color:#20304b;cursor:pointer}
+.interest-career-card:focus-visible{outline:3px solid #315efb;outline-offset:2px}
+.interest-career-category{font-size:11px;font-weight:700;color:var(--category-ink);background:var(--category-bg);border-radius:6px;padding:4px 7px}
+.interest-career-card strong{font-size:16px;overflow-wrap:anywhere}
+.interest-career-reason{display:flex;flex-direction:column;gap:4px;color:#475b78;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.interest-career-link{margin-top:auto;color:#294bb5;font-size:12px;font-weight:700}
+@media(hover:hover){.interest-career-card:hover{box-shadow:0 3px 12px #263f7020;border-color:var(--category-color)}}
+@media(max-width:740px){.interest-career-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.interest-career-grid{grid-template-columns:1fr}.interest-career-card{gap:6px}}
