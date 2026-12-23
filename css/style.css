@@ -376,3 +376,66 @@
 .interest-meter span{display:block;height:100%;background:#315efb;border-radius:9px}
 .interest-result p{margin:4px 0 0;line-height:1.5}
 @media(max-width:600px){.interest-results{grid-template-columns:1fr}.interest-scale label{min-height:42px}}
+
+/* Interest questionnaire layout */
+#diagnosisPage{padding:20px 0 12px}
+#diagnosisPage .interest-shell{width:min(1120px,100%);margin:0 auto;display:flex;flex-direction:column;gap:16px}
+#diagnosisPage .interest-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border:1px solid #d7e2f6;border-radius:18px;background:linear-gradient(115deg,#e7efff 0%,#f4f7ff 65%,#fff 100%);box-shadow:0 3px 12px #203d7710}
+#diagnosisPage .interest-header h1{font-size:clamp(24px,2.6vw,34px);line-height:1.3;letter-spacing:.025em;color:#172d55;margin:0}
+#diagnosisPage .interest-header p{margin:7px 0 0;color:#475b78;font-size:15px;line-height:1.6}
+#diagnosisPage .interest-back{flex:none;border:1px solid #c8d7ed;background:#fff;color:#294b87;border-radius:10px;min-height:42px;padding:8px 13px;font-size:13px;font-weight:700}
+#diagnosisPage .interest-guide{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 3px;color:#465976;font-size:13px}
+#diagnosisPage .interest-guide>strong{color:#213a62}
+#diagnosisPage .interest-guide-scale{display:flex;gap:7px;flex-wrap:wrap}
+#diagnosisPage .interest-guide-scale span{border:1px solid #dbe4f2;background:#fff;border-radius:20px;padding:5px 10px}
+#diagnosisPage .question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+#diagnosisPage .interest-card{min-width:0;margin:0;padding:15px 16px 16px;border:1px solid #dce4ef;border-radius:15px;background:#fff;box-shadow:0 2px 7px #1a35500a;display:flex;flex-direction:column;gap:12px}
+#diagnosisPage .interest-card:focus-within{border-color:#819df0}
+#diagnosisPage .interest-card-title{display:flex;align-items:flex-start;gap:10px;color:#1c2d48;font-size:16px;font-weight:700;line-height:1.55;flex:1}
+#diagnosisPage .interest-number{flex:none;display:grid;place-items:center;min-width:30px;height:30px;border-radius:9px;background:#e9efff;color:#3155b5;font-size:13px;font-variant-numeric:tabular-nums}
+#diagnosisPage .interest-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#diagnosisPage .interest-option{position:relative;min-width:0;cursor:pointer}
+#diagnosisPage .interest-option input,#diagnosisPage .interest-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#diagnosisPage .interest-option-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 1px;border:1px solid #dce4f0;border-radius:9px;background:#f7f9fc;color:#405370;line-height:1.25}
+#diagnosisPage .interest-option-face b{font-size:17px;font-variant-numeric:tabular-nums}
+#diagnosisPage .interest-option-face small{font-size:11px;font-weight:600;white-space:nowrap}
+#diagnosisPage .interest-option input:checked + .interest-option-face{background:#315efb;border-color:#315efb;color:#fff;box-shadow:0 2px 5px #315efb30}
+#diagnosisPage .interest-option input:focus-visible + .interest-option-face{outline:3px solid #7295ff;outline-offset:2px}
+#diagnosisPage .interest-submit{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px max(14px,env(safe-area-inset-bottom));border:1px solid #d7e2f3;border-radius:14px;background:#fff;box-shadow:0 -3px 18px #203d7712}
+#diagnosisPage .interest-progress{flex:1;max-width:390px;min-width:0}
+#diagnosisPage .interest-progress-label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:#344b6b}
+#diagnosisPage .interest-progress-label span{font-variant-numeric:tabular-nums}
+#diagnosisPage .interest-progress-track{height:7px;margin-top:7px;border-radius:20px;background:#e4eaf4;overflow:hidden}
+#diagnosisPage .interest-progress-track span{display:block;width:var(--progress,0%);height:100%;background:#315efb;border-radius:inherit}
+#diagnosisPage .interest-submit-button{min-height:46px;white-space:nowrap;font-size:15px;padding:10px 20px}
+#diagnosisPage .interest-submit-button span{margin-left:5px}
+@media(hover:hover){#diagnosisPage .interest-option:hover .interest-option-face{border-color:#7896e8}#diagnosisPage .interest-back:hover{background:#edf3ff}}
+@media(max-width:900px){
+ #diagnosisPage{padding:14px 0 10px}
+ #diagnosisPage .interest-shell{gap:12px}
+ #diagnosisPage .interest-header{padding:16px 18px}
+ #diagnosisPage .interest-card{padding:12px;gap:10px}
+ #diagnosisPage .interest-card-title{font-size:15px;gap:7px}
+ #diagnosisPage .interest-options{gap:4px}
+}
+@media(max-width:740px){
+ #diagnosisPage .question-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #diagnosisPage .interest-header{align-items:flex-start;flex-wrap:wrap;gap:9px;padding:14px}
+ #diagnosisPage .interest-header p{font-size:14px}
+ #diagnosisPage .interest-back{min-height:36px;font-size:12px;padding:6px 10px}
+ #diagnosisPage .interest-guide{gap:6px;font-size:11px}
+ #diagnosisPage .interest-guide-scale{gap:4px}
+ #diagnosisPage .interest-guide-scale span{padding:4px 7px}
+ #diagnosisPage .interest-card-title{font-size:16px}
+ #diagnosisPage .interest-option-face{min-height:50px}
+ #diagnosisPage .interest-submit{padding:10px 12px max(10px,env(safe-area-inset-bottom));gap:10px;flex-wrap:wrap}
+ #diagnosisPage .interest-progress{max-width:none;flex:1 1 100%}
+ #diagnosisPage .interest-submit-button{width:100%}
+}
+@media(max-width:360px){
+ #diagnosisPage .interest-card{padding:9px}
+ #diagnosisPage .interest-option-face small{font-size:9px}
+ #diagnosisPage .interest-options{gap:3px}
+}
+#diagnosisPage .interest-option input{scroll-margin-block:100px}
+@media(prefers-reduced-motion:reduce){#diagnosisPage *{scroll-behavior:auto!important}}
