@@ -71,7 +71,9 @@ function updateSchoolCourses(){
  $('schoolCourseSelect').value=state.schoolCourse;
  $('trackSelect').value=state.track;
 }
-function filtered(){const q=readingKey(state.query);return SORTED_JOBS.filter(j=>(!state.category||j.category===state.category)&&(!state.field||academicTerms(j.fields).includes(state.field))&&(!state.faculty||academicTerms(j.faculties).includes(state.faculty))&&(!state.schoolGroup||hasSchoolGroup(j,state.schoolGroup))&&(!state.schoolCourse||jobCourses(j).includes(state.schoolCourse))&&(!state.track||j.track===state.track)&&(!state.favoriteOnly||state.favorites.includes(j.id))&&state.tags.every(t=>j.tags.includes(t))&&(!q||[j.name,j.intro,j.overview].some(v=>readingKey(v).includes(q))||readingKey(jobReading(j)).includes(q)))}
+const searchCache=new Map();
+function searchTerms(j){if(!searchCache.has(j.id))searchCache.set(j.id,[j.name,j.intro,j.overview,jobReading(j)].map(readingKey));return searchCache.get(j.id)}
+function filtered(){const q=readingKey(state.query);return SORTED_JOBS.filter(j=>(!state.category||j.category===state.category)&&(!state.field||academicTerms(j.fields).includes(state.field))&&(!state.faculty||academicTerms(j.faculties).includes(state.faculty))&&(!state.schoolGroup||hasSchoolGroup(j,state.schoolGroup))&&(!state.schoolCourse||jobCourses(j).includes(state.schoolCourse))&&(!state.track||j.track===state.track)&&(!state.favoriteOnly||state.favorites.includes(j.id))&&state.tags.every(t=>j.tags.includes(t))&&(!q||searchTerms(j).some(v=>v.includes(q))))}
 function updateTags(){const active=$('activeTags');active.innerHTML=[...([['schoolGroup','教科'],['schoolCourse','科目'],['track','文理']].filter(([key])=>state[key]).map(([key,title])=>`<button class="active-tag school-active" type="button" data-clear-school="${key}">${title}：${esc(state[key])} ×</button>`)),...(state.field?[`<button class="active-tag academic-active" type="button" data-clear-academic="field">学問：${esc(state.field)} ×</button>`]:[]),...(state.faculty?[`<button class="active-tag academic-active" type="button" data-clear-academic="faculty">学部：${esc(state.faculty)} ×</button>`]:[]),...state.tags.map(t=>`<button class="active-tag" data-remove-tag="${esc(t)}" type="button">#${esc(t)} ×</button>`)].join('')||'<span class="muted">選択中の条件はありません。</span>';}
 function setFilters(reset=true){if(reset)state.pageNumber=1;updateTags();renderJobs()}
 function toggleTagFilter(tag){if(!tag)return;if(!$('jobModal').classList.contains('hidden'))closeModal('jobModal');const index=state.tags.indexOf(tag);if(index>=0)state.tags.splice(index,1);else state.tags.push(tag);state.pageNumber=1;state.favoriteOnly=false;$('onlyFavorites').checked=false;showPage('explore');setFilters();}
@@ -90,7 +92,7 @@ function showImageFallback(img){
 }
 function imageMarkup(j, cls, lazy=true, descriptive=false){
  const label=descriptive?j.name+'の職業イメージ':'';
- return `<span class="career-image-slot"><img class="${cls}" ${lazy?'loading="lazy" ':''}src="${esc(j.image)}" alt="${esc(label)}" onerror="showImageFallback(this)"><span class="career-image-placeholder">画像準備中</span></span>`;
+ return `<span class="career-image-slot"><img class="${cls}" ${lazy?'loading="lazy" ':''}decoding="async" src="${esc(j.image)}" alt="${esc(label)}" onerror="showImageFallback(this)"><span class="career-image-placeholder">画像準備中</span></span>`;
 }
 // Do not duplicate academic classifications under a misleading specific-example label.
 function hasSpecificExample(j,key,base){
