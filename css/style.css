@@ -541,3 +541,9 @@
 
 #explorePage .filter-panel-heading{flex-wrap:wrap}
 #explorePage .job-scroll:focus-visible{outline:2px solid #315efb;outline-offset:-2px;border-radius:6px}
+
+/* Unified document scrolling: filters and results move together. */
+#explorePage .search-tools{position:static;top:auto;height:auto;max-height:none;overflow:visible;overscroll-behavior:auto}
+#explorePage .explore-grid{height:auto;min-height:0;overflow:visible}
+#explorePage .listing{height:auto;max-height:none;min-height:0;overflow:visible}
+#explorePage .job-scroll{flex:none;height:auto;max-height:none;min-height:0;overflow:visible;overscroll-behavior:auto}
