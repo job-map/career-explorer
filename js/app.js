@@ -140,7 +140,7 @@ function renderDetail(){
  const study=
    `<div class="info-item school-study"><strong>高校での学びとのつながり</strong><p class="track-inline">${esc(j.track||'分類なし')}</p><div class="school-detail-chips">${jobCourses(j).map(c=>`<button type="button" class="school-course-chip" data-school-course="${esc(c)}">${esc(c)}</button>`).join('')}</div><p class="school-study-note">仕事に関連する学びの例です。履修や文理選択を指定するものではありません。${['456','457','458','459','460','464','467'].includes(j.id)?' 教える専門分野により関連科目は変わります。':''}</p></div>`+
    `<div class="info-item"><strong>関連する学問の系統</strong><div class="school-detail-chips">${academicTerms(j.fields).map(f=>`<button type="button" class="school-course-chip" data-academic-field="${esc(f)}">${esc(f)}</button>`).join('')}</div></div>`+
-   line('関連する学部・学科の系統（検索用）',j.id==='460'?'専門分野によって異なります。':j.faculties)+
+   `<div class="info-item"><strong>関連する学部・学科の系統</strong><div class="school-detail-chips">${academicTerms(j.faculties).map(f=>`<button type="button" class="school-course-chip" data-faculty-field="${esc(f)}">${esc(f)}</button>`).join('')||'専門分野によって異なります。'}</div></div>`+
    (hasSpecificExample(j,'originalFields','fields')?`<div class="info-item academic-original"><strong>具体的な学問の例</strong><p>${esc(j.originalFields)}</p></div>`:'')+
    (hasSpecificExample(j,'originalFaculties','faculties')?`<div class="info-item academic-original"><strong>具体的な学部・学科の例</strong><p>${esc(j.originalFaculties)}</p></div>`:'')+
    line('大学・専門学校などで学ぶ意味',j.studyConnection||j.studyValue)+
@@ -302,6 +302,16 @@ function openAcademic(field){
  $('academicTitle').textContent=field;
  const labels=['どんな学問？','何を学ぶ？','どんな問いを探究する？','身につく力','高校での学びとのつながり','関連学部・学科の例'];
  $('academicContent').innerHTML=d.slice(0,6).map((v,i)=>`<div class="info-item ${i===2?'inquiry-note':''}"><strong>${labels[i]}</strong><p>${esc(v)}</p></div>`).join('')+`<div class="info-item"><strong>関連する学問</strong><div class="school-detail-chips">${academicTerms(d[6]).map(f=>`<button type="button" class="school-course-chip" data-academic-field="${esc(f)}">${esc(f)}</button>`).join('')}</div></div><div class="info-item learning-options"><button type="button" data-academic-search="${esc(field)}">関連職業をすべて見る（${jobs.length}職種） →</button></div><p class="academic-disclaimer">学問の内容や学部名は大学によって異なります。関連職業は進路探究の参考であり、就職や履修の必須条件ではありません。</p>`;
+ const related=Object.entries(window.CAREER_FACULTY_FIELDS||{}).filter(([k,v])=>academicTerms(v[8]).includes(field)).map(([k])=>k);if(related.length)$('academicContent').insertAdjacentHTML('beforeend',`<div class="info-item"><strong>関連する学部系統</strong><div class="school-detail-chips">${facultyChips(related.join('、'),'faculty-field')}</div></div>`);
+ $('academicScroll').scrollTop=0;openModal('academicModal');
+}
+function facultyChips(values,attr){return academicTerms(values).map(f=>`<button type="button" class="school-course-chip" data-${attr}="${esc(f)}">${esc(f)}</button>`).join('')}
+function openFaculty(field){
+ const d=window.CAREER_FACULTY_FIELDS?.[field];if(!d)return;
+ const jobs=JOBS.filter(j=>academicTerms(j.faculties).includes(field));
+ const labels=['どんな学部？','代表的な学科・専攻','大学での学び方','卒業までの学び','高校での学びとのつながり','資格・免許','卒業後の進路','似ている学部との違い'];
+ $('academicTitle').textContent=field;
+ $('academicContent').innerHTML=d.slice(0,8).map((v,i)=>`<div class="info-item ${i===7?'inquiry-note':''}"><strong>${labels[i]}</strong><p>${esc(v)}</p></div>`).join('')+`<div class="info-item"><strong>関連する学問</strong><div class="school-detail-chips">${facultyChips(d[8],'academic-field')}</div></div><div class="info-item"><strong>比較したい学部系統</strong><div class="school-detail-chips">${facultyChips(d[9],'faculty-field')}</div></div><div class="info-item learning-options"><button type="button" data-faculty-search="${esc(field)}">関連職業をすべて見る（${jobs.length}件） →</button></div><p class="academic-disclaimer">学部系統は独自分類です。授業・資格取得要件は大学や課程により異なるため、志望大学の公式情報を確認してください。</p>`;
  $('academicScroll').scrollTop=0;openModal('academicModal');
 }
 function boot(){
@@ -319,10 +329,10 @@ function boot(){
  $('learningPage').addEventListener('click',e=>{
   const b=e.target.closest('[data-learning-type]');if(!b)return;
   const type=b.dataset.learningType;if(!['field','faculty'].includes(type))return;
-  if(type==='field')openAcademic(b.dataset.learningValue);else exploreAcademic(type,b.dataset.learningValue);
+  if(type==='field')openAcademic(b.dataset.learningValue);else openFaculty(b.dataset.learningValue);
  });
- $('academicContent').addEventListener('click',e=>{const f=e.target.closest('[data-academic-field]');if(f){openAcademic(f.dataset.academicField);return}const b=e.target.closest('[data-academic-search]');if(b)exploreAcademic('field',b.dataset.academicSearch)});
- $('detail').addEventListener('click',e=>{const b=e.target.closest('[data-academic-field]');if(b)openAcademic(b.dataset.academicField)});
+ $('academicContent').addEventListener('click',e=>{const f=e.target.closest('[data-academic-field]');if(f){openAcademic(f.dataset.academicField);return}const g=e.target.closest('[data-faculty-field]');if(g){openFaculty(g.dataset.facultyField);return}const h=e.target.closest('[data-faculty-search]');if(h){exploreAcademic('faculty',h.dataset.facultySearch);return}const b=e.target.closest('[data-academic-search]');if(b)exploreAcademic('field',b.dataset.academicSearch)});
+ $('detail').addEventListener('click',e=>{const b=e.target.closest('[data-academic-field]');if(b)openAcademic(b.dataset.academicField);const g=e.target.closest('[data-faculty-field]');if(g)openFaculty(g.dataset.facultyField)});
  if(!JOBS.length)throw new Error('職業データが読み込まれていません。');
  $('previousJob').addEventListener('click',()=>{
  const id=detailTrail.pop();if(!id)return;
