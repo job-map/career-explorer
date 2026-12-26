@@ -320,12 +320,19 @@ function boot(){
  document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showPage('entry')));
  $('toDiagnosis').addEventListener('click',()=>showPage('diagnosis'));
  $('toExplore').addEventListener('click',()=>showPage('explore'));
- $('toLearning').addEventListener('click',()=>{
-  for(const [source,target,type] of [['fieldSelect','learningFields','field'],['facultySelect','learningFaculties','faculty']]){
-   $(target).innerHTML=Array.from($(source).options).filter(o=>o.value).map(o=>`<button type="button" data-learning-type="${type}" data-learning-value="${esc(o.value)}">${esc(o.textContent)} <span aria-hidden="true">→</span></button>`).join('');
-  }
-  showPage('learning');
- });
+ let studyMode='field';
+ function renderStudyCards(){
+  const isField=studyMode==='field', data=isField?window.CAREER_ACADEMIC_FIELDS:window.CAREER_FACULTY_FIELDS, key=isField?'fields':'faculties', q=$('studySearch').value.trim().toLowerCase();
+  $('studyFieldSection').hidden=!isField;$('studyFacultySection').hidden=isField;
+  document.querySelectorAll('[data-study-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studyMode===studyMode)));
+  const counts=new Map();JOBS.forEach(j=>new Set(academicTerms(j[key])).forEach(v=>counts.set(v,(counts.get(v)||0)+1)));
+  const entries=Object.entries(data||{}).filter(([name,d])=>!q||[name,...d].join(' ').toLowerCase().includes(q));
+  $(isField?'learningFields':'learningFaculties').innerHTML=entries.map(([name,d])=>`<button class="study-card" type="button" data-learning-type="${studyMode}" data-learning-value="${esc(name)}"><span class="study-card-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M24 12v26M24 14C17 9 10 9 5 12v24c7-3 13-2 19 2 6-4 12-5 19-2V12c-5-3-12-3-19 2Z"/><path d="M11 19h7m-7 6h7m12-6h7m-7 6h7"/></svg></span><span class="study-card-copy"><strong>${esc(name)}</strong><span class="study-description">${esc(d[0])}</span><span class="study-topics">${esc(d[1])}</span><span class="study-card-footer"><span>関連職業 ${counts.get(name)||0}件</span><span class="study-arrow" aria-hidden="true">→</span></span></span></button>`).join('')||'<p>該当する分野がありません。</p>';
+  $('studyCount').textContent=`${entries.length}件の${isField?'学問':'学部系統'}`;
+ }
+ $('toLearning').addEventListener('click',()=>{renderStudyCards();showPage('learning')});
+ $('studySearch').addEventListener('input',renderStudyCards);
+ document.querySelectorAll('[data-study-mode]').forEach(b=>b.addEventListener('click',()=>{studyMode=b.dataset.studyMode;renderStudyCards()}));
  $('learningPage').addEventListener('click',e=>{
   const b=e.target.closest('[data-learning-type]');if(!b)return;
   const type=b.dataset.learningType;if(!['field','faculty'].includes(type))return;
