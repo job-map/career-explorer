@@ -113,7 +113,7 @@
 .info-item p{overflow-wrap:anywhere}
 @media(max-width:600px){.info-item.inquiry-note,.info-item.academic-original{padding:9px}.academic-disclaimer{font-size:10px}}
 
-/* 大分類の意図を検索画面にも表示。すべての端末で折り返す */
+/* 螟ｧ蛻�｡槭�諢丞峙繧呈､懃ｴ｢逕ｻ髱｢縺ｫ繧り｡ｨ遉ｺ縲ゅ☆縺ｹ縺ｦ縺ｮ遶ｯ譛ｫ縺ｧ謚倥ｊ霑斐☆ */
 .taxonomy-helper{margin:0 0 9px;color:#53667f;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
 @media(max-width:900px){.taxonomy-helper{font-size:11px;margin-top:5px}}
 
@@ -482,3 +482,62 @@
 
 /* Entry photos: preserve card layout */
 .entry-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;}
+
+/* Occupation browser: collapsible filters and fixed, orientation-aware card counts. */
+#explorePage .search-heading{flex-wrap:wrap;gap:8px 12px}
+#explorePage .search-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;min-width:0}
+#explorePage .filter-toggle{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid #c9dcf6;border-radius:9px;background:var(--neutral-tag-bg);color:#25486f;font-size:12px;font-weight:800;cursor:pointer;text-align:left}
+#explorePage .filter-toggle[aria-expanded="true"]{background:#315efb;color:#fff;border-color:#315efb}
+#explorePage .filter-toggle-icon{font-size:17px;line-height:1}
+#explorePage .filter-count{background:#fff;color:#294bb5;border-radius:6px;padding:2px 6px;font-size:10px;white-space:nowrap}
+#explorePage .filter-panel-actions{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+#explorePage #searchPanel[hidden],#explorePage #pager[hidden],#explorePage #filterCount[hidden]{display:none!important}
+#explorePage .explore-workspace{grid-template-columns:minmax(0,1fr)}
+#explorePage .explore-workspace.filters-collapsed{grid-template-columns:minmax(0,1fr)}
+#explorePage .search-tools{position:static;max-height:none;overflow:visible}
+#explorePage .list-top{flex-wrap:wrap;gap:8px 12px;margin-bottom:3px}
+#explorePage .list-heading{flex:1 1 230px}
+#explorePage .list-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:100%}
+#explorePage .page-size-control{display:inline-flex;align-items:center;gap:5px;color:var(--sub);white-space:nowrap;font-size:11px;font-weight:700}
+#explorePage .page-size-control select{font:inherit;color:var(--ink);background:#fff;border:1px solid #c9dcf6;border-radius:8px;padding:7px 8px;min-height:36px;max-width:100%}
+#explorePage .view-toggle button{min-height:30px;white-space:nowrap}
+#explorePage .listing{scroll-margin-top:8px}
+#explorePage .jobgrid:not(.joblist-view){grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+#explorePage .jobgrid:not(.joblist-view) .job-name{display:block;min-height:0;overflow:visible;-webkit-line-clamp:unset;font-size:clamp(12px,1.15vw,17px);overflow-wrap:anywhere}
+#explorePage .jobgrid:not(.joblist-view) .job-card .job-tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#explorePage .jobgrid:not(.joblist-view) .job-card .job-image{aspect-ratio:16/10;height:auto!important;object-fit:contain!important}
+#explorePage .jobgrid:not(.joblist-view) .notice{grid-column:1/-1}
+@media (orientation:portrait){
+ #explorePage .jobgrid:not(.joblist-view){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #explorePage .jobgrid:not(.joblist-view) .job-name{font-size:clamp(13px,2.3vw,17px)}
+ #explorePage .jobgrid:not(.joblist-view) .job-card .job-image{aspect-ratio:4/3}
+}
+@media (orientation:landscape) and (min-width:960px){
+ #explorePage .explore-workspace:not(.filters-collapsed){grid-template-columns:clamp(168px,22vw,280px) minmax(0,1fr)}
+ #explorePage .search-tools{position:sticky;top:8px;max-height:calc(100dvh - 120px);overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain}
+}
+/* Use internal vertical scrolling on roomy landscape screens; natural page scroll
+   on small/portrait screens keeps touch targets and long lists reachable. */
+@media (orientation:landscape) and (min-width:960px) and (min-height:520px){
+ #explorePage .listing{display:flex;flex-direction:column;height:calc(100vh - 145px);height:calc(100dvh - 145px);min-height:300px;overflow:hidden}
+ #explorePage .list-top,#explorePage .pager{flex:none}
+ #explorePage .job-scroll{flex:1 1 auto;min-height:0;max-height:none;height:auto;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+}
+@media (orientation:landscape) and (max-width:959px){
+ #explorePage .jobgrid:not(.joblist-view){gap:6px}
+ #explorePage .jobgrid:not(.joblist-view) .card-body{padding:5px;gap:4px}
+ #explorePage .jobgrid:not(.joblist-view) .job-name{font-size:clamp(10px,1.65vw,13px)}
+ #explorePage .jobgrid:not(.joblist-view) .job-card .job-category{font-size:9px;padding:3px}
+ #explorePage .jobgrid:not(.joblist-view) .job-tags .job-tag{font-size:9px;padding:3px 4px;min-height:24px}
+ #explorePage .jobgrid:not(.joblist-view) .job-card .job-image{padding:2px}
+ #explorePage .jobgrid:not(.joblist-view) .job-tags{min-height:0;gap:3px}
+}
+@media (max-width:600px){
+ #explorePage .search-heading-actions{justify-content:flex-start;gap:5px}
+ #explorePage .filter-toggle{padding:7px 9px;font-size:11px}
+ #explorePage .list-heading{flex:1 1 100%}
+ #explorePage .list-controls{justify-content:space-between;width:100%}
+}
+
+#explorePage .filter-panel-heading{flex-wrap:wrap}
+#explorePage .job-scroll:focus-visible{outline:2px solid #315efb;outline-offset:-2px;border-radius:6px}
