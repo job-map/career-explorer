@@ -11,7 +11,7 @@
     <meta property="og:description" content="高校生のための職業図鑑・進路探究。1000職種を仕事内容、関連学問、学部・学科から探して比較できます。">
     <meta property="og:image" content="https://shinrovia.github.io/career-explorer/assets/job-map-logo.png">
     <meta property="og:type" content="website">
-    <link rel="stylesheet" href="css/style.css?v=20261226-pagescroll">
+    <link rel="stylesheet" href="css/style.css?v=20261227-study">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
     <meta name="theme-color" content="#15223c">
@@ -65,20 +65,6 @@
                                 </span>
                             </span>
                         </button>
-                        <button type="button" class="entry-option green" id="toExplore">
-                            <span class="entry-art" aria-hidden="true">
-                                <img src="assets/entry-career.webp" alt="" width="900" height="675">
-                            </span>
-                            <span class="entry-copy">
-                                <span class="mini-symbol">⌕</span>
-                                <strong>気になる仕事・分野が少しでもある</strong>
-                                <small>職業名・カテゴリ・学問・検索タグから自由に探せます。</small>
-                                <span class="entry-cta">
-                                    職業を探す 
-                                    <span>↗</span>
-                                </span>
-                            </span>
-                        </button>
                         <button type="button" class="entry-option learning" id="toLearning">
                             <span class="entry-art" aria-hidden="true">
                                 <img src="assets/entry-learning.webp" alt="" width="900" height="675">
@@ -89,6 +75,20 @@
                                 <small>学問・学部を選び、関連する職業を見つけよう。</small>
                                 <span class="entry-cta">
                                     学びから探す 
+                                    <span>↗</span>
+                                </span>
+                            </span>
+                        </button>
+                        <button type="button" class="entry-option green" id="toExplore">
+                            <span class="entry-art" aria-hidden="true">
+                                <img src="assets/entry-career.webp" alt="" width="900" height="675">
+                            </span>
+                            <span class="entry-copy">
+                                <span class="mini-symbol">⌕</span>
+                                <strong>気になる仕事・分野が少しでもある</strong>
+                                <small>職業名・カテゴリ・学問・検索タグから自由に探せます。</small>
+                                <span class="entry-cta">
+                                    職業を探す 
                                     <span>↗</span>
                                 </span>
                             </span>
@@ -107,14 +107,39 @@
                         <button class="text-btn" type="button" data-back>← 最初の画面へ</button>
                     </div>
                     <p class="lead">学問の内容や研究テーマを知り、関連する職業を探せます。学部・学科からも職業を探せます。</p>
-                    <div class="learning-grid">
-                        <section>
+                    <div class="study-intro">
+                        <div>
+                            <p class="eyebrow">FIND YOUR NEXT STEP</p>
+                            <h2>知りたいことから、未来へ。</h2>
+                            <p>学問の研究テーマと、大学での学びを見比べてみよう。</p>
+                        </div>
+                        <img src="assets/entry-learning.webp" alt="" width="900" height="675">
+                    </div>
+                    <div class="study-toolbar">
+                        <div class="study-switch" role="group" aria-label="探し方">
+                            <button type="button" data-study-mode="field" aria-pressed="true">
+                                学問 
+                                <span>25</span>
+                            </button>
+                            <button type="button" data-study-mode="faculty" aria-pressed="false">
+                                学部・学科 
+                                <span>19</span>
+                            </button>
+                        </div>
+                        <label class="study-search">
+                            <span>検索</span>
+                            <input type="search" id="studySearch" placeholder="学問名・学部名・学ぶ内容">
+                        </label>
+                    </div>
+                    <p id="studyCount" aria-live="polite"></p>
+                    <div class="learning-grid study-grid">
+                        <section id="studyFieldSection">
                             <h2>学問から探す</h2>
-                            <div id="learningFields" class="learning-options"></div>
+                            <div id="learningFields" class="learning-options study-cards"></div>
                         </section>
-                        <section>
+                        <section id="studyFacultySection" hidden>
                             <h2>学部・学科から探す</h2>
-                            <div id="learningFaculties" class="learning-options"></div>
+                            <div id="learningFaculties" class="learning-options study-cards"></div>
                         </section>
                     </div>
                     <p class="taxonomy-helper">関連する学びの目安です。進学先や受験・就職の必須条件を示すものではありません。</p>
@@ -346,6 +371,6 @@
     <script defer src="js/compare.js?v=20261222-800"></script>
     <script defer src="data/academic-fields.js?v=20261225-1"></script>
     <script defer src="data/faculty-fields.js?v=20261226-1"></script>
-    <script defer src="js/app.js?v=20261226-faculty"></script>
+    <script defer src="js/app.js?v=20261227-study"></script>
 </body>
 </html>
