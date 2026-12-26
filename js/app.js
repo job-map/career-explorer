@@ -296,6 +296,24 @@ function exploreAcademic(type,value){
  if(!$('jobModal').classList.contains('hidden'))closeModal('jobModal');
  $('clearFilters').click();state[type]=value;$(type+'Select').value=value;state.pageNumber=1;showPage('explore');
 }
+const STUDY_IMAGES={"academic": {"スポーツ・体育": "academic-01.webp", "人文・歴史・哲学": "academic-02.webp", "医学・歯学": "academic-03.webp", "国際・語学・文化": "academic-04.webp", "建築・土木・都市": "academic-05.webp", "心理学": "academic-06.webp", "情報・コンピュータ": "academic-07.webp", "政治・行政・公共政策": "academic-08.webp", "教育・保育": "academic-09.webp", "数学・統計": "academic-10.webp", "機械・電気電子・工学": "academic-11.webp", "法学": "academic-12.webp", "物理・化学・地球科学": "academic-13.webp", "環境・エネルギー": "academic-14.webp", "生命・生物": "academic-15.webp", "看護・保健・リハビリ": "academic-16.webp", "社会学・人間科学": "academic-17.webp", "福祉・社会保障": "academic-18.webp", "経営・商・会計": "academic-19.webp", "経済・金融": "academic-20.webp", "芸術・デザイン・メディア": "academic-21.webp", "薬学": "academic-22.webp", "観光・サービス": "academic-23.webp", "農林水産・獣医": "academic-24.webp", "食・栄養・生活科学": "academic-25.webp"}, "faculty": {"文学・人文系": "faculty-01.webp", "外国語・国際系": "faculty-02.webp", "法・政治・政策系": "faculty-03.webp", "経済・経営・商系": "faculty-04.webp", "社会・心理・福祉系": "faculty-05.webp", "教育・保育系": "faculty-06.webp", "理学系": "faculty-07.webp", "工学系": "faculty-08.webp", "情報・データ系": "faculty-09.webp", "建築・都市系": "faculty-10.webp", "生命・環境系": "faculty-11.webp", "農学・水産・獣医系": "faculty-12.webp", "医学・歯学系": "faculty-13.webp", "薬学系": "faculty-14.webp", "看護・保健・リハビリ系": "faculty-15.webp", "生活・栄養・家政系": "faculty-16.webp", "体育・スポーツ系": "faculty-17.webp", "芸術・デザイン・メディア系": "faculty-18.webp", "観光・地域・総合系": "faculty-19.webp"}};
+function studyImage(name,isFaculty,detail=false){const file=STUDY_IMAGES[isFaculty?"faculty":"academic"][name];return `<span class="study-image-frame ${detail?"study-image-detail":""}"><span class="study-image-placeholder" aria-hidden="true">◇</span>${file?`<img src="assets/study-images/${file}" alt="${esc(name)}の学びのイメージ" width="1600" height="900" loading="${detail?"eager":"lazy"}" decoding="async">`:""}</span>`;}
+document.addEventListener("error",e=>{if(e.target.matches?.(".study-image-frame img"))e.target.hidden=true;},true);
+function styleStudyDetail(field,count,isFaculty=false){
+ const content=$('academicContent');
+ const intro=content.querySelector('.info-item');
+ const summary=intro?.querySelector('p')?.textContent||'';
+ intro?.remove();
+ const hero=document.createElement('section');hero.className='study-detail-hero';
+ hero.innerHTML=`<div class="study-detail-kicker">${isFaculty?'学部・学科':'学問'} / EXPLORE STUDIES</div><h3>${esc(field)}</h3><p>${esc(summary)}</p><span class="study-detail-count">関連職業 ${count}件</span>${studyImage(field,isFaculty,true)}`;
+ const grid=document.createElement('div');grid.className='study-detail-grid';
+ const links=document.createElement('section');links.className='study-detail-links';
+ const heading=document.createElement('h3');heading.textContent='学びを広げる';links.append(heading);
+ const foot=document.createElement('div');foot.className='study-detail-foot';
+ [...content.children].forEach(el=>{if(el.classList.contains('academic-disclaimer')||el.classList.contains('learning-options'))foot.append(el);else if(el.querySelector('.school-detail-chips'))links.append(el);else grid.append(el)});
+ content.replaceChildren(hero,grid,links,foot);
+ const cta=foot.querySelector('.learning-options');if(cta)foot.prepend(cta);
+}
 function openAcademic(field){
  const d=window.CAREER_ACADEMIC_FIELDS?.[field];if(!d)return;
  const jobs=JOBS.filter(j=>academicTerms(j.fields).includes(field));
@@ -303,7 +321,7 @@ function openAcademic(field){
  const labels=['どんな学問？','何を学ぶ？','どんな問いを探究する？','身につく力','高校での学びとのつながり','関連学部・学科の例'];
  $('academicContent').innerHTML=d.slice(0,6).map((v,i)=>`<div class="info-item ${i===2?'inquiry-note':''}"><strong>${labels[i]}</strong><p>${esc(v)}</p></div>`).join('')+`<div class="info-item"><strong>関連する学問</strong><div class="school-detail-chips">${academicTerms(d[6]).map(f=>`<button type="button" class="school-course-chip" data-academic-field="${esc(f)}">${esc(f)}</button>`).join('')}</div></div><div class="info-item learning-options"><button type="button" data-academic-search="${esc(field)}">関連職業をすべて見る（${jobs.length}職種） →</button></div><p class="academic-disclaimer">学問の内容や学部名は大学によって異なります。関連職業は進路探究の参考であり、就職や履修の必須条件ではありません。</p>`;
  const related=Object.entries(window.CAREER_FACULTY_FIELDS||{}).filter(([k,v])=>academicTerms(v[8]).includes(field)).map(([k])=>k);if(related.length)$('academicContent').insertAdjacentHTML('beforeend',`<div class="info-item"><strong>関連する学部系統</strong><div class="school-detail-chips">${facultyChips(related.join('、'),'faculty-field')}</div></div>`);
- $('academicScroll').scrollTop=0;openModal('academicModal');
+ styleStudyDetail(field,jobs.length);$('academicScroll').scrollTop=0;openModal('academicModal');
 }
 function facultyChips(values,attr){return academicTerms(values).map(f=>`<button type="button" class="school-course-chip" data-${attr}="${esc(f)}">${esc(f)}</button>`).join('')}
 function openFaculty(field){
@@ -312,7 +330,7 @@ function openFaculty(field){
  const labels=['どんな学部？','代表的な学科・専攻','大学での学び方','卒業までの学び','高校での学びとのつながり','資格・免許','卒業後の進路','似ている学部との違い'];
  $('academicTitle').textContent=field;
  $('academicContent').innerHTML=d.slice(0,8).map((v,i)=>`<div class="info-item ${i===7?'inquiry-note':''}"><strong>${labels[i]}</strong><p>${esc(v)}</p></div>`).join('')+`<div class="info-item"><strong>関連する学問</strong><div class="school-detail-chips">${facultyChips(d[8],'academic-field')}</div></div><div class="info-item"><strong>比較したい学部系統</strong><div class="school-detail-chips">${facultyChips(d[9],'faculty-field')}</div></div><div class="info-item learning-options"><button type="button" data-faculty-search="${esc(field)}">関連職業をすべて見る（${jobs.length}件） →</button></div><p class="academic-disclaimer">学部系統は独自分類です。授業・資格取得要件は大学や課程により異なるため、志望大学の公式情報を確認してください。</p>`;
- $('academicScroll').scrollTop=0;openModal('academicModal');
+ styleStudyDetail(field,jobs.length,true);$('academicScroll').scrollTop=0;openModal('academicModal');
 }
 function boot(){
  if(window.CAREER_APP_READY)return;
@@ -327,7 +345,7 @@ function boot(){
   document.querySelectorAll('[data-study-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.studyMode===studyMode)));
   const counts=new Map();JOBS.forEach(j=>new Set(academicTerms(j[key])).forEach(v=>counts.set(v,(counts.get(v)||0)+1)));
   const entries=Object.entries(data||{}).filter(([name,d])=>!q||[name,...d].join(' ').toLowerCase().includes(q));
-  $(isField?'learningFields':'learningFaculties').innerHTML=entries.map(([name,d])=>`<button class="study-card" type="button" data-learning-type="${studyMode}" data-learning-value="${esc(name)}"><span class="study-card-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M24 12v26M24 14C17 9 10 9 5 12v24c7-3 13-2 19 2 6-4 12-5 19-2V12c-5-3-12-3-19 2Z"/><path d="M11 19h7m-7 6h7m12-6h7m-7 6h7"/></svg></span><span class="study-card-copy"><strong>${esc(name)}</strong><span class="study-description">${esc(d[0])}</span><span class="study-topics">${esc(d[1])}</span><span class="study-card-footer"><span>関連職業 ${counts.get(name)||0}件</span><span class="study-arrow" aria-hidden="true">→</span></span></span></button>`).join('')||'<p>該当する分野がありません。</p>';
+  $(isField?'learningFields':'learningFaculties').innerHTML=entries.map(([name,d])=>`<button class="study-card" type="button" data-learning-type="${studyMode}" data-learning-value="${esc(name)}">${studyImage(name,!isField)}<span class="study-card-copy"><strong>${esc(name)}</strong><span class="study-description">${esc(d[0])}</span><span class="study-topics">${esc(d[1])}</span><span class="study-card-footer"><span>関連職業 ${counts.get(name)||0}件</span><span class="study-arrow" aria-hidden="true">→</span></span></span></button>`).join('')||'<p>該当する分野がありません。</p>';
   $('studyCount').textContent=`${entries.length}件の${isField?'学問':'学部系統'}`;
  }
  $('toLearning').addEventListener('click',()=>{renderStudyCards();showPage('learning')});
